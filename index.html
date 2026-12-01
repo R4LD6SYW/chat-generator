@@ -1582,15 +1582,12 @@
         setLockedAvatar(result.circularPng);
 
         const nameInput = document.getElementById('input-name');
-        const currentName = nameInput.value.trim();
-        if (currentName === '' || currentName === '@') {
-          if (result.handle) {
-            nameInput.value = result.handle;
-            onLiveInput();
-          } else if (result.title) {
-            nameInput.value = result.title;
-            onLiveInput();
-          }
+        if (result.handle) {
+          nameInput.value = result.handle;
+          onLiveInput();
+        } else if (result.title) {
+          nameInput.value = result.title;
+          onLiveInput();
         }
 
         statusEl.className = 'grab-status ok';
