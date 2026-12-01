@@ -1,0 +1,2454 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Stream Chat, Super Chat & Membership Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-app: #0f0f0f;
+      --bg-panel: #1a1a1a;
+      --bg-input: #272727;
+      --border-color: #383838;
+      --text-main: #f1f1f1;
+      --text-muted: #aaaaaa;
+      --accent: #3ea6ff;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-app);
+      color: var(--text-main);
+      margin: 0;
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    header.app-header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header.app-header h1 {
+      font-size: 1.5rem;
+      margin: 0 0 6px 0;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+    }
+
+    header.app-header p {
+      margin: 0;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .main-layout {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 28px;
+      max-width: 1080px;
+      width: 100%;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .controls-panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      width: 100%;
+      max-width: 450px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: #121212;
+      padding: 4px;
+      border-radius: 8px;
+      gap: 4px;
+    }
+
+    .mode-tab {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      padding: 9px 6px;
+      font-size: 0.83rem;
+      font-weight: 500;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: #2f2f2f;
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .form-row {
+      display: flex;
+      gap: 12px;
+    }
+
+    .form-row > .form-group {
+      flex: 1;
+    }
+
+    label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    textarea,
+    select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 68px;
+      line-height: 1.4;
+    }
+
+    textarea.css-editor {
+      font-family: 'Consolas', 'Courier New', monospace;
+      font-size: 0.78rem;
+      line-height: 1.45;
+      min-height: 190px;
+      background: #111115;
+      color: #a6e22e;
+      tab-size: 2;
+    }
+
+    .grabber-box {
+      background: #141414;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .grabber-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-grab {
+      background: var(--accent);
+      color: #0f0f0f;
+      border: none;
+      padding: 0 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s;
+    }
+
+    .btn-grab:hover {
+      opacity: 0.9;
+    }
+
+    .btn-grab:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .grab-status {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .grab-status.ok { color: #4ade80; }
+    .grab-status.err { color: #ff7b89; }
+
+    .css-box {
+      background: #141414;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .css-help {
+      background: #101014;
+      border: 1px solid #2b2b34;
+      border-radius: 6px;
+      padding: 8px 10px;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .css-help code {
+      color: #66d9ef;
+      background: #1e1e26;
+      padding: 1px 4px;
+      border-radius: 3px;
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    .preset-btn {
+      border: none;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, opacity 0.15s;
+    }
+
+    .preset-btn:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+    }
+
+    .p-blue { background: #1565c0; color: #fff; }
+    .p-cyan { background: #00b8d4; color: #000; }
+    .p-teal { background: #00bfa5; color: #000; }
+    .p-yellow { background: #ffb300; color: #000; }
+    .p-orange { background: #e65100; color: #fff; }
+    .p-magenta { background: #c2185b; color: #fff; }
+    .p-red { background: #d00000; color: #fff; }
+
+    /* Translate Toggle Box */
+    .translate-box {
+      background: #141414;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text-main);
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: #ff0000;
+      cursor: pointer;
+    }
+
+    /* Avatar Preset Swatches */
+    .avatar-presets {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .av-swatch {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+      background: #272727;
+      transition: transform 0.12s, border-color 0.12s;
+    }
+
+    .av-swatch:hover {
+      transform: scale(1.08);
+    }
+
+    .av-swatch.active {
+      border-color: var(--accent);
+    }
+
+    .av-swatch img {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Chat List in Stream Chat Mode */
+    .chat-queue-box {
+      background: #141414;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .queue-item {
+      background: #222222;
+      border: 1px solid #333;
+      border-radius: 6px;
+      padding: 7px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .queue-info {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .queue-info img {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .queue-text {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .queue-name {
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-msg {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .queue-actions {
+      display: flex;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    .mini-btn {
+      background: #303030;
+      color: #eee;
+      border: 1px solid #444;
+      border-radius: 4px;
+      padding: 3px 7px;
+      font-size: 0.72rem;
+      cursor: pointer;
+    }
+
+    .mini-btn:hover { background: #3e3e3e; }
+    .mini-btn.del { background: #3d181c; color: #ff7b89; border-color: #5e242b; }
+
+    .action-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      flex: 2;
+      background: #ff0000;
+      color: #ffffff;
+      border: none;
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: #cc0000;
+    }
+
+    .btn-secondary {
+      flex: 1;
+      background: #2f2f2f;
+      color: #ffffff;
+      border: 1px solid #444;
+      padding: 12px 12px;
+      border-radius: 8px;
+      font-weight: 500;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-secondary:hover {
+      background: #3d3d3d;
+    }
+
+    .btn-add-chat {
+      width: 100%;
+      background: #2b2b2b;
+      color: #ffffff;
+      border: 1px solid #4a4a4a;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-add-chat:hover {
+      background: #383838;
+    }
+
+    /* PREVIEW PANEL */
+    .preview-panel {
+      flex: 1;
+      min-width: 340px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .preview-toolbar {
+      background: var(--bg-panel);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .bg-switchers {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .bg-btn {
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #444;
+      background: #252525;
+      color: #ddd;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .bg-btn.active {
+      border-color: var(--accent);
+      color: #fff;
+      background: #1c354d;
+    }
+
+    .canvas-stage {
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      min-height: 380px;
+      padding: 40px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+      overflow-x: auto;
+    }
+
+    .stage-dark { background-color: #0f0f0f; }
+    .stage-light { background-color: #f9f9f9; }
+    .stage-checker {
+      background-color: #1e1e1e;
+      background-image:
+        linear-gradient(45deg, #2a2a2a 25%, transparent 25%),
+        linear-gradient(-45deg, #2a2a2a 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #2a2a2a 75%),
+        linear-gradient(-45deg, transparent 75%, #2a2a2a 75%);
+      background-size: 20px 20px;
+      background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+    }
+
+    /* YOUTUBE SUPER CHAT & MEMBERSHIP CARD (376px STANDARD) */
+    .yt-sc-card {
+      width: 376px;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+      font-family: 'Roboto', Arial, sans-serif;
+    }
+
+    .yt-sc-header {
+      display: flex;
+      align-items: center;
+      padding: 10px 16px;
+      gap: 12px;
+      min-height: 56px;
+    }
+
+    .yt-sc-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .yt-sc-meta {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .yt-sc-author-row {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    .yt-sc-author-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .yt-sc-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    .yt-sc-amount {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.3;
+      margin-top: 1px;
+    }
+
+    .yt-sc-subtext {
+      font-size: 12px;
+      font-weight: 500;
+      opacity: 0.85;
+      margin-top: 1px;
+    }
+
+    .yt-sc-body {
+      padding: 12px 16px;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.45;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    /* STREAM CHAT FEED PREVIEW */
+    #capture-area {
+      width: 396px;
+      padding: 6px;
+      border-radius: 14px;
+    }
+
+    .yt-chat-feed {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-family: 'Roboto', Arial, sans-serif;
+    }
+
+    .yt-chat-row {
+      background: rgba(24, 24, 27, 0.94);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 16px;
+      padding: 14px 18px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      word-break: break-word;
+    }
+
+    .yt-avatar {
+      width: 36px !important;
+      height: 36px !important;
+      min-width: 36px !important;
+      min-height: 36px !important;
+      max-width: 36px !important;
+      max-height: 36px !important;
+      border-radius: 50%;
+      object-fit: cover;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .yt-content {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .yt-author-wrap {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+
+    .yt-author {
+      color: #a8a8b3;
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .yt-author.is-member { color: #2ba640; }
+    .yt-author.is-mod { color: #3ea6ff; }
+    .yt-author.is-owner {
+      background: #ffd600;
+      color: #0f0f0f;
+      padding: 1px 7px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    .yt-message {
+      display: block;
+      color: #f4f4f6;
+      font-size: 17px;
+      font-weight: 400;
+      line-height: 1.35;
+      white-space: pre-wrap;
+    }
+
+    .yt-translate-wrap {
+      margin-top: 8px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .yt-translate-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #9e9ea8;
+      font-weight: 500;
+      margin-bottom: 8px;
+    }
+
+    .yt-translate-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #e4e4ec;
+      flex-shrink: 0;
+    }
+
+    .yt-translate-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.14);
+      margin-bottom: 8px;
+      width: 100%;
+    }
+
+    .yt-translated-text {
+      font-size: 16px;
+      color: #b4b4be;
+      line-height: 1.35;
+      white-space: pre-wrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #2ba640;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+  </style>
+  <style id="custom-user-css"></style>
+</head>
+<body>
+
+  <header class="app-header">
+    <h1>YouTube Chat &amp; Super Chat Generator</h1>
+    <p>Stream Chat + Custom CSS &amp; Translate, Super Chat (USD / Multi-Currency) &amp; Membership Tool</p>
+  </header>
+
+  <div class="main-layout">
+    <div class="controls-panel">
+      <!-- 3 MODE TABS (NO SUPER STICKER) -->
+      <div class="mode-tabs">
+        <button class="mode-tab active" onclick="setMode('streamchat', this)">Stream Chat</button>
+        <button class="mode-tab" onclick="setMode('superchat', this)">Super Chat</button>
+        <button class="mode-tab" onclick="setMode('milestone', this)">Membership</button>
+      </div>
+
+      <!-- USERNAME & BADGE -->
+      <div class="form-row">
+        <div class="form-group" style="flex: 1.35;">
+          <label>Username</label>
+          <input type="text" id="input-name" placeholder="Contoh: @username" value="@" oninput="onLiveInput()" />
+        </div>
+        <div class="form-group" style="flex: 1;">
+          <label>Role / Badge</label>
+          <select id="input-badge" onchange="onLiveInput()">
+            <option value="none" selected>None</option>
+            <option value="new">New Member (Green)</option>
+            <option value="1m">1 Month (Teal)</option>
+            <option value="6m">6 Months (Yellow)</option>
+            <option value="1y">1 Year (Orange)</option>
+            <option value="2y">2+ Years (Red)</option>
+            <option value="mod">Moderator (Wrench)</option>
+            <option value="owner">Channel Owner</option>
+            <option value="verified">Verified Check</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- SUPER CHAT MONEY CONTROLS -->
+      <div id="money-controls" class="hidden">
+        <div class="form-row">
+          <div class="form-group" style="flex: 0.9;">
+            <label>Currency</label>
+            <select id="input-currency" onchange="onCurrencyChange()">
+              <option value="USD" selected>USD ($)</option>
+              <option value="IDR">IDR (Rp)</option>
+              <option value="JPY">JPY (¥)</option>
+              <option value="EUR">EUR (€)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="SGD">SGD (S$)</option>
+              <option value="AUD">AUD (A$)</option>
+              <option value="CAD">CAD (CA$)</option>
+            </select>
+          </div>
+          <div class="form-group" style="flex: 1.4;">
+            <label>Amount <span id="tier-label" style="color:#ff5252;">Magenta Tier</span></label>
+            <input type="number" id="input-amount" value="50" min="0.5" step="0.01" oninput="renderAll()" />
+          </div>
+        </div>
+
+        <div class="preset-grid" id="preset-buttons">
+          <button type="button" class="preset-btn p-blue" onclick="setAmount(1)">$1</button>
+          <button type="button" class="preset-btn p-cyan" onclick="setAmount(2)">$2</button>
+          <button type="button" class="preset-btn p-teal" onclick="setAmount(5)">$5</button>
+          <button type="button" class="preset-btn p-yellow" onclick="setAmount(10)">$10</button>
+          <button type="button" class="preset-btn p-orange" onclick="setAmount(20)">$20</button>
+          <button type="button" class="preset-btn p-magenta" onclick="setAmount(50)">$50</button>
+          <button type="button" class="preset-btn p-red" onclick="setAmount(100)">$100</button>
+          <button type="button" class="preset-btn p-red" onclick="setAmount(500)">$500</button>
+        </div>
+      </div>
+
+      <!-- MEMBERSHIP MILESTONE CONTROLS -->
+      <div id="milestone-controls" class="hidden">
+        <div class="form-row">
+          <div class="form-group">
+            <label>Months Member</label>
+            <input type="number" id="input-months" value="" min="1" max="120" oninput="renderAll()" />
+          </div>
+          <div class="form-group">
+            <label>Membership Tier Name</label>
+            <input type="text" id="input-tier-name" placeholder="VIP Member" value="" oninput="renderAll()" />
+          </div>
+        </div>
+      </div>
+
+      <!-- MESSAGE INPUT -->
+      <div class="form-group">
+        <label>Message <span id="char-count">0 / 350</span></label>
+        <textarea id="input-message" maxlength="350" placeholder="Tulis pesan chat di sini..." oninput="onLiveInput()"></textarea>
+      </div>
+
+      <!-- TRANSLATE BOX (STREAM CHAT MODE) -->
+      <div class="translate-box" id="translate-controls">
+        <label class="checkbox-row">
+          <input type="checkbox" id="input-has-translate" onchange="toggleTranslateBox()" />
+          <span>Aktifkan "Diterjemahkan" (Translate)</span>
+        </label>
+        <div id="translate-fields" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+          <input type="text" id="input-translate-label" value="Diterjemahkan" placeholder="Label (contoh: Diterjemahkan)" oninput="onLiveInput()" />
+          <textarea id="input-translated-msg" style="min-height:54px;" placeholder="Tulis hasil terjemahan di sini..." oninput="onLiveInput()"></textarea>
+        </div>
+      </div>
+
+      <!-- YOUTUBE CHANNEL AVATAR GRABBER -->
+      <div class="grabber-box">
+        <label>Ambil Foto Profil dari Link Channel YouTube (HD)</label>
+        <div class="grabber-row">
+          <input type="text" id="input-yt-url" placeholder="https://www.youtube.com/@handle atau @handle" onkeydown="if(event.key==='Enter'){event.preventDefault();grabYouTubeAvatar();}" />
+          <button type="button" class="btn-grab" id="btn-grab-avatar" onclick="grabYouTubeAvatar()">Ambil Foto</button>
+        </div>
+        <div class="grab-status" id="grab-status">Mendukung link channel (<code>youtube.com/@handle</code>, <code>/channel/UC...</code>), link video/shorts, atau langsung ketik <code>@handle</code>.</div>
+      </div>
+
+      <!-- LOCKED DEFAULT AVATAR SELECTOR + AUTO-CROP UPLOAD -->
+      <div class="form-group">
+        <label>Default Avatar (Locked Circle Fit)</label>
+        <div class="avatar-presets" id="avatar-presets"></div>
+      </div>
+
+      <div class="form-group">
+        <label>Custom Avatar Upload (Auto-Cropped Circle)</label>
+        <input type="file" id="input-avatar" accept="image/*" onchange="handleAvatarUpload(event)" />
+      </div>
+
+      <!-- STREAM CHAT QUEUE & PRESET + LIVE CSS EDITOR -->
+      <div id="streamchat-extra" style="display:flex; flex-direction:column; gap:12px;">
+        <button type="button" class="btn-add-chat" id="btn-queue-chat" onclick="addOrSaveQueueChat()">+ Tambah Baris Chat ke Daftar</button>
+
+        <div class="chat-queue-box" id="chat-queue-box"></div>
+
+        <!-- PRESET TEMPLATE CSS + LIVE CSS EDITOR -->
+        <div class="css-box">
+          <div class="form-group">
+            <label>Pilih Preset Template CSS</label>
+            <select id="css-preset-select" onchange="applyCssPreset()">
+              <option value="yt-translate-card">YouTube Translate Card (Dark Rounded - Seperti Gambar)</option>
+              <option value="glass-overlay">Transparent Glass Overlay (Cocok Thumbnail)</option>
+              <option value="yt-dark">YouTube Dark Default (Clean)</option>
+              <option value="speech-bubble">Modern Rounded Speech Bubble</option>
+              <option value="neon-stream">Neon Gaming / Cyberpunk Glow</option>
+              <option value="yt-light">YouTube Light Mode</option>
+              <option value="minimal-shadow">No-Box Text Only + Heavy Drop Shadow</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Live CSS Editor (Otomatis Update Preview)</label>
+            <textarea id="css-editor" class="css-editor" spellcheck="false" oninput="updateLiveCss()"></textarea>
+          </div>
+
+          <div class="css-help">
+            <strong>Selector CSS yang tersedia:</strong><br>
+            <code>#capture-area</code> (wadah utama),
+            <code>.yt-chat-row</code> (kotak chat),
+            <code>.yt-avatar</code> (foto profil),
+            <code>.yt-author</code> (username),
+            <code>.yt-message</code> (teks utama),
+            <code>.yt-translate-badge</code> (ikon &amp; teks Diterjemahkan),
+            <code>.yt-translate-divider</code> (garis pemisah),
+            <code>.yt-translated-text</code> (teks terjemahan).
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPORT BUTTONS -->
+      <div class="action-buttons">
+        <button type="button" class="btn-primary" onclick="downloadImage()">Download PNG</button>
+        <button type="button" class="btn-secondary" onclick="copyToClipboard()">Copy Image</button>
+      </div>
+    </div>
+
+    <!-- RIGHT PREVIEW PANEL -->
+    <div class="preview-panel">
+      <div class="preview-toolbar">
+        <div class="bg-switchers">
+          <span>Preview Canvas:</span>
+          <button type="button" class="bg-btn" onclick="setCanvasBg('stage-dark', this)">YouTube Dark</button>
+          <button type="button" class="bg-btn" onclick="setCanvasBg('stage-light', this)">YouTube Light</button>
+          <button type="button" class="bg-btn active" onclick="setCanvasBg('stage-checker', this)">Transparent</button>
+        </div>
+        <span id="size-badge" style="font-size:0.78rem; color:#888;">Stream Chat Card (HD 3x Export)</span>
+      </div>
+
+      <div class="canvas-stage stage-checker" id="canvas-stage">
+        <!-- STREAM CHAT PREVIEW -->
+        <div id="capture-area">
+          <div class="yt-chat-feed" id="yt-chat-feed"></div>
+        </div>
+
+        <!-- SUPER CHAT & MEMBERSHIP CARD PREVIEW (376px) -->
+        <div class="yt-sc-card hidden" id="sc-card">
+          <div class="yt-sc-header" id="sc-header">
+            <img id="sc-avatar" class="yt-sc-avatar" alt="Avatar" />
+            <div class="yt-sc-meta">
+              <div class="yt-sc-author-row" id="sc-author-row">
+                <span class="yt-sc-author-name" id="sc-author">@</span>
+                <span class="yt-sc-badge" id="sc-badge"></span>
+              </div>
+              <div class="yt-sc-amount" id="sc-primary-val">$50.00</div>
+              <div class="yt-sc-subtext hidden" id="sc-subtext">VIP Member</div>
+            </div>
+          </div>
+          <div class="yt-sc-body" id="sc-body"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Image copied to clipboard!</div>
+
+  <script>
+    const CSS_PRESETS = {
+      'yt-translate-card': `/* YouTube Translate Card (Dark Rounded - Seperti Gambar) */
+#capture-area {
+  background: transparent;
+}
+.yt-chat-row {
+  background: rgba(24, 24, 27, 0.94);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  padding: 14px 18px;
+  align-items: flex-start;
+  gap: 14px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+.yt-avatar {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  max-width: 36px !important;
+  max-height: 36px !important;
+  margin-top: 2px;
+}
+.yt-author-wrap {
+  display: flex;
+  margin-bottom: 4px;
+}
+.yt-author {
+  color: #a8a8b3;
+  font-size: 16px;
+  font-weight: 600;
+}
+.yt-message {
+  display: block;
+  color: #f4f4f6;
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.yt-translate-wrap {
+  margin-top: 8px;
+}
+.yt-translate-badge {
+  color: #9e9ea8;
+  font-size: 13px;
+  margin-bottom: 8px;
+}
+.yt-translate-divider {
+  background: rgba(255, 255, 255, 0.14);
+  margin-bottom: 8px;
+}
+.yt-translated-text {
+  color: #b4b4be;
+  font-size: 16px;
+}`,
+
+      'glass-overlay': `/* Transparent Glass Overlay (Cocok untuk Thumbnail) */
+#capture-area {
+  background: transparent;
+}
+.yt-chat-row {
+  background: rgba(18, 18, 24, 0.78);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+}
+.yt-author {
+  color: #ffd166;
+}
+.yt-author.is-member { color: #4ade80; }
+.yt-author.is-mod { color: #60a5fa; }
+.yt-message {
+  color: #ffffff;
+  font-weight: 500;
+}`,
+
+      'yt-dark': `/* YouTube Dark Default */
+#capture-area {
+  background: rgba(15, 15, 15, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.yt-chat-row {
+  background: transparent;
+  padding: 6px 8px;
+  box-shadow: none;
+  border: none;
+}
+.yt-author {
+  color: #aaaaaa;
+}
+.yt-author.is-member { color: #2ba640; }
+.yt-author.is-mod { color: #3ea6ff; }
+.yt-message {
+  color: #ffffff;
+}`,
+
+      'speech-bubble': `/* Modern Rounded Speech Bubble */
+#capture-area {
+  background: transparent;
+}
+.yt-chat-row {
+  background: #ffffff;
+  border-radius: 18px 18px 18px 4px;
+  box-shadow: 0 6px 16px rgba(0,0,0,0.28);
+  border: 2px solid #111111;
+}
+.yt-author {
+  color: #d90429;
+  font-weight: 800;
+}
+.yt-author.is-member { color: #1b9aaa; }
+.yt-author.is-mod { color: #3a86ff; }
+.yt-message {
+  color: #111111;
+  font-weight: 600;
+}
+.yt-translate-badge { color: #555555; }
+.yt-translate-icon { background: #e5e5ea; color: #111111; }
+.yt-translate-divider { background: #dcdce2; }
+.yt-translated-text { color: #333333; }`,
+
+      'neon-stream': `/* Neon Gaming / Cyberpunk Glow */
+#capture-area {
+  background: rgba(10, 10, 18, 0.88);
+  border: 2px solid #00f5d4;
+  box-shadow: 0 0 20px rgba(0, 245, 212, 0.35);
+}
+.yt-chat-row {
+  background: rgba(255, 255, 255, 0.04);
+  border: none;
+  border-left: 3px solid #f72585;
+  border-radius: 6px;
+}
+.yt-author {
+  color: #00f5d4;
+  text-shadow: 0 0 8px rgba(0, 245, 212, 0.6);
+}
+.yt-message {
+  color: #f8f9fa;
+}`,
+
+      'yt-light': `/* YouTube Light Mode */
+#capture-area {
+  background: #ffffff;
+  border: 1px solid #e0e0e0;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+}
+.yt-chat-row {
+  background: transparent;
+  padding: 6px 8px;
+  border: none;
+  box-shadow: none;
+}
+.yt-author {
+  color: #606060;
+}
+.yt-author.is-member { color: #107516; }
+.yt-author.is-mod { color: #065fd4; }
+.yt-message {
+  color: #0f0f0f;
+}
+.yt-translate-badge { color: #606060; }
+.yt-translate-icon { background: #e5e5e5; color: #0f0f0f; }
+.yt-translate-divider { background: #e5e5e5; }
+.yt-translated-text { color: #404040; }`,
+
+      'minimal-shadow': `/* No-Box Text Only + Heavy Drop Shadow */
+#capture-area {
+  background: transparent;
+}
+.yt-chat-row {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 4px 6px;
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,0.95)) drop-shadow(0 0 2px rgba(0,0,0,1));
+}
+.yt-author {
+  color: #ffbe0b;
+  font-weight: 800;
+}
+.yt-message {
+  color: #ffffff;
+  font-weight: 700;
+}`
+    };
+
+    let currentMode = 'streamchat';
+    let currentAvatarDataUrl = '';
+    let editingChatId = null;
+    let streamChats = [];
+
+    function createDefaultAvatarPNG(c1, c2) {
+      const c = document.createElement('canvas');
+      c.width = 240;
+      c.height = 240;
+      const ctx = c.getContext('2d');
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(120, 120, 120, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+
+      const grad = ctx.createLinearGradient(0, 0, 240, 240);
+      grad.addColorStop(0, c1);
+      grad.addColorStop(1, c2);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 240, 240);
+
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+      ctx.beginPath();
+      ctx.arc(120, 92, 40, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(120, 216, 72, Math.PI, 0, false);
+      ctx.fill();
+
+      ctx.restore();
+      return c.toDataURL('image/png');
+    }
+
+    function cropImageToCirclePNG(imgElement) {
+      const c = document.createElement('canvas');
+      c.width = 240;
+      c.height = 240;
+      const ctx = c.getContext('2d');
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(120, 120, 120, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+
+      const sw = imgElement.naturalWidth || imgElement.width;
+      const sh = imgElement.naturalHeight || imgElement.height;
+      const side = Math.min(sw, sh);
+      const sx = (sw - side) / 2;
+      const sy = (sh - side) / 2;
+
+      ctx.drawImage(imgElement, sx, sy, side, side, 0, 0, 240, 240);
+      ctx.restore();
+      return c.toDataURL('image/png');
+    }
+
+    /* YOUTUBE CHANNEL AVATAR GRABBER (MULTI-ENGINE PARALLEL + JSONP + UNAVATAR) */
+    function isYouTubeVideoUrl(raw) {
+      return /(?:youtube\.com\/(?:watch\?v=|shorts\/|live\/)|youtu\.be\/)/i.test(raw || '');
+    }
+
+    async function resolveChannelFromVideoUrl(videoUrl) {
+      const cleanUrl = /^https?:\/\//i.test(videoUrl) ? videoUrl : 'https://' + videoUrl;
+      const oembedUrl = 'https://www.youtube.com/oembed?url=' + encodeURIComponent(cleanUrl) + '&format=json';
+      const res = await fetchWithTimeout(oembedUrl, {}, 8000);
+      if (!res.ok) throw new Error('Gagal membaca info video YouTube.');
+      const data = await res.json();
+      if (data && data.author_url) {
+        return {
+          channelUrl: normalizeYouTubeChannelUrl(data.author_url),
+          authorName: data.author_name || ''
+        };
+      }
+      throw new Error('Channel dari video tidak ditemukan.');
+    }
+
+    function normalizeYouTubeChannelUrl(raw) {
+      let input = (raw || '').trim();
+      if (!input) return null;
+
+      if (!/^https?:\/\//i.test(input)) {
+        if (input.startsWith('@')) {
+          return 'https://www.youtube.com/' + input.split(/[/?#]/)[0];
+        }
+        if (/^(youtube\.com|www\.youtube\.com|m\.youtube\.com)/i.test(input)) {
+          input = 'https://' + input;
+        } else if (/^UC[a-zA-Z0-9_-]{20,}$/.test(input)) {
+          return 'https://www.youtube.com/channel/' + input;
+        } else {
+          return 'https://www.youtube.com/@' + input.replace(/^@+/, '').split(/[/?#]/)[0];
+        }
+      }
+
+      try {
+        const u = new URL(input);
+        const pathParts = u.pathname.split('/').filter(Boolean);
+        if (pathParts.length > 0) {
+          if (pathParts[0].startsWith('@')) {
+            return 'https://www.youtube.com/' + pathParts[0];
+          }
+          if (['channel', 'c', 'user'].includes(pathParts[0]) && pathParts[1]) {
+            return `https://www.youtube.com/${pathParts[0]}/${pathParts[1]}`;
+          }
+          return 'https://www.youtube.com/' + pathParts[0];
+        }
+      } catch (e) {
+        return null;
+      }
+      return input;
+    }
+
+    function upgradeYtAvatarResolution(imgUrl) {
+      if (!imgUrl) return '';
+      let clean = imgUrl.replace(/\u0026/g, '&').replace(/\\//g, '/');
+      if (clean.startsWith('//')) clean = 'https:' + clean;
+      return clean
+        .replace(/=s\d+(-[a-zA-Z0-9_-]+)?/g, '=s800-c-k-c0x00ffffff-no-rj')
+        .replace(/\/s\d+(-[a-zA-Z0-9_-]+)?\//g, '/s800-c-k-c0x00ffffff-no-rj/');
+    }
+
+    function pickBestAvatarUrl(urls) {
+      const unique = [...new Set((urls || []).map(u => u.replace(/\u0026/g, '&').replace(/\\//g, '/')))];
+      if (unique.length === 0) return '';
+      // Abaikan URL banner YouTube (=w1060, =w1707, =w2120, =w2560, atau -fcrop64)
+      const nonBanner = unique.filter(u => !/(=w\d{3,4}|fcrop64)/i.test(u));
+      // Prioritaskan URL foto profil persegi/bulat (=s48, =s88, =s176, =s800, -c-k-c0x00ffffff-no-rj)
+      const squareAvatar = nonBanner.find(u => /(=s\d+|-c-k-c0x00ffffff-no-rj)/i.test(u));
+      if (squareAvatar) return squareAvatar;
+      if (nonBanner.length > 0) return nonBanner[0];
+      return '';
+    }
+
+    function extractChannelInfoFromHtml(html) {
+      let avatarUrl = '';
+      let handle = '';
+      let title = '';
+
+      // 1. Cek langsung struktur JSON ytInitialData untuk avatar channel
+      const jsonAvatarMatch = html.match(/"avatar"\s*:\s*\{\s*"thumbnails"\s*:\s*\[\s*\{\s*"url"\s*:\s*"(https:\/\/yt3\.[^"]+)"/i);
+      if (jsonAvatarMatch && jsonAvatarMatch[1] && !/(=w\d{3,4}|fcrop64)/i.test(jsonAvatarMatch[1])) {
+        avatarUrl = jsonAvatarMatch[1];
+      }
+
+      // 2. Cek meta og:image (pastikan bukan banner)
+      if (!avatarUrl) {
+        const ogImg = html.match(/<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)["']/i)
+          || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/i);
+        if (ogImg && ogImg[1] && !/(=w\d{3,4}|fcrop64)/i.test(ogImg[1])) {
+          avatarUrl = ogImg[1];
+        }
+      }
+
+      // 3. Scan semua URL yt3 dan filter keluar banner
+      if (!avatarUrl) {
+        const ytImgs = html.match(/https:\/\/yt3\.(?:googleusercontent\.com|ggpht\.com)\/[a-zA-Z0-9_\-\/=]+/g) || [];
+        avatarUrl = pickBestAvatarUrl(ytImgs);
+      }
+
+      const ogTitle = html.match(/<meta[^>]+property=["']og:title["'][^>]+content=["']([^"']+)["']/i)
+        || html.match(/<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:title["']/i);
+      if (ogTitle && ogTitle[1]) {
+        const tmp = document.createElement('textarea');
+        tmp.innerHTML = ogTitle[1];
+        title = tmp.value.replace(/\s*-\s*YouTube$/i, '').trim();
+      }
+
+      const canonicalMatch = html.match(/https:\/\/www\.youtube\.com\/(@[a-zA-Z0-9_.-]+)/);
+      if (canonicalMatch && canonicalMatch[1]) {
+        handle = canonicalMatch[1];
+      }
+
+      return {
+        avatarUrl: upgradeYtAvatarResolution(avatarUrl),
+        handle,
+        title
+      };
+    }
+
+    function fetchWithTimeout(url, options = {}, ms = 9000) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), ms);
+      return fetch(url, { ...options, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+    }
+
+    function fetchJsonp(url, ms = 10000) {
+      return new Promise((resolve, reject) => {
+        const cbName = '__yt_jsonp_' + Date.now() + '_' + Math.floor(Math.random() * 100000);
+        const script = document.createElement('script');
+        let settled = false;
+
+        const cleanup = () => {
+          if (script.parentNode) script.parentNode.removeChild(script);
+          try { delete window[cbName]; } catch (e) { window[cbName] = undefined; }
+        };
+
+        const timer = setTimeout(() => {
+          if (!settled) {
+            settled = true;
+            cleanup();
+            reject(new Error('JSONP timeout'));
+          }
+        }, ms);
+
+        window[cbName] = (data) => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            resolve(data);
+          }
+        };
+
+        script.onerror = () => {
+          if (!settled) {
+            settled = true;
+            clearTimeout(timer);
+            cleanup();
+            reject(new Error('JSONP script error'));
+          }
+        };
+
+        const sep = url.includes('?') ? '&' : '?';
+        script.src = url + sep + 'callback=' + cbName;
+        document.head.appendChild(script);
+      });
+    }
+
+    function parseHandleOrId(channelUrl) {
+      const handleMatch = channelUrl.match(/youtube\.com\/(@[a-zA-Z0-9_.-]+)/i);
+      const idMatch = channelUrl.match(/youtube\.com\/channel\/(UC[a-zA-Z0-9_-]+)/i);
+      const customMatch = channelUrl.match(/youtube\.com\/(?:c|user)\/([a-zA-Z0-9_.-]+)/i);
+      return {
+        handle: handleMatch ? handleMatch[1] : null,
+        channelId: idMatch ? idMatch[1] : null,
+        custom: customMatch ? customMatch[1] : null
+      };
+    }
+
+    async function loadExternalImageAsCirclePNG(imgUrl) {
+      const cleanNoProto = imgUrl.replace(/^https?:\/\//, '');
+      const candidates = [
+        'https://wsrv.nl/?url=' + encodeURIComponent(cleanNoProto) + '&w=480&h=480&fit=cover&output=png',
+        'https://images.weserv.nl/?url=' + encodeURIComponent(cleanNoProto) + '&w=480&h=480&fit=cover&output=png',
+        imgUrl,
+        'https://api.allorigins.win/raw?url=' + encodeURIComponent(imgUrl)
+      ];
+
+      for (const src of candidates) {
+        try {
+          const circularDataUrl = await new Promise((resolve, reject) => {
+            const img = new Image();
+            img.crossOrigin = 'anonymous';
+            const timer = setTimeout(() => reject(new Error('timeout')), 9000);
+            img.onload = () => {
+              clearTimeout(timer);
+              try {
+                if ((img.naturalWidth || img.width) < 16) {
+                  reject(new Error('Invalid tiny image'));
+                  return;
+                }
+                resolve(cropImageToCirclePNG(img));
+              } catch (e) {
+                reject(e);
+              }
+            };
+            img.onerror = () => {
+              clearTimeout(timer);
+              reject(new Error('Image load error'));
+            };
+            img.src = src;
+          });
+          if (circularDataUrl) return circularDataUrl;
+        } catch (e) {}
+      }
+      throw new Error('Gambar ditemukan tapi gagal diproses untuk export PNG.');
+    }
+
+    async function grabYouTubeAvatar() {
+      const rawInput = document.getElementById('input-yt-url').value.trim();
+      const btn = document.getElementById('btn-grab-avatar');
+      const statusEl = document.getElementById('grab-status');
+
+      if (!rawInput) {
+        statusEl.className = 'grab-status err';
+        statusEl.textContent = 'Masukkan link channel YouTube, link video, atau @handle terlebih dahulu.';
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = 'Mengambil...';
+      statusEl.className = 'grab-status';
+      statusEl.textContent = 'Mencari foto profil HD...';
+
+      try {
+        let channelUrl = null;
+        let preTitle = '';
+
+        if (isYouTubeVideoUrl(rawInput)) {
+          statusEl.textContent = 'Mendeteksi channel dari link video...';
+          const resolved = await resolveChannelFromVideoUrl(rawInput);
+          channelUrl = resolved.channelUrl;
+          preTitle = resolved.authorName;
+        } else {
+          channelUrl = normalizeYouTubeChannelUrl(rawInput);
+        }
+
+        if (!channelUrl) {
+          throw new Error('Format link YouTube tidak dikenali. Contoh: @wisnugraha atau https://youtube.com/@wisnugraha');
+        }
+
+        const parsed = parseHandleOrId(channelUrl);
+        const urlWithConsent = channelUrl + (channelUrl.includes('?') ? '&' : '?') + 'ucbcb=1&hl=en';
+        const tasks = [];
+
+        // JALUR 1: Direct Avatar Resolver via unavatar.io + wsrv.nl (tanpa perlu scrape HTML!)
+        const handleOrCustom = parsed.handle ? parsed.handle.replace(/^@/, '') : (parsed.custom || '');
+        if (handleOrCustom) {
+          tasks.push((async () => {
+            const unavatarTarget = 'unavatar.io/youtube/' + encodeURIComponent(handleOrCustom) + '?fallback=false';
+            const png = await loadExternalImageAsCirclePNG('https://' + unavatarTarget);
+            return { circularPng: png, handle: parsed.handle || '', title: preTitle };
+          })());
+        }
+
+        // JALUR 2: JSONP via <script> (menembus batasan CORS Origin: null pada file lokal / content://)
+        tasks.push((async () => {
+          const data = await fetchJsonp('https://api.allorigins.win/get?url=' + encodeURIComponent(urlWithConsent), 11000);
+          if (!data || !data.contents) throw new Error('JSONP empty');
+          const info = extractChannelInfoFromHtml(data.contents);
+          if (!info.avatarUrl) throw new Error('Avatar not in JSONP HTML');
+          const png = await loadExternalImageAsCirclePNG(info.avatarUrl);
+          return { circularPng: png, handle: info.handle || parsed.handle || '', title: info.title || preTitle };
+        })());
+
+        // JALUR 3: Jina Reader (dengan filter anti-banner)
+        tasks.push((async () => {
+          const res = await fetchWithTimeout('https://r.jina.ai/' + channelUrl, { headers: { 'Accept': 'text/plain' } }, 10000);
+          if (!res.ok) throw new Error('Jina failed');
+          const txt = await res.text();
+          const allMatches = txt.match(/https:\/\/yt3\.(?:googleusercontent\.com|ggpht\.com)\/[a-zA-Z0-9_\-\/=]+/g) || [];
+          const bestAvatar = pickBestAvatarUrl(allMatches);
+          if (!bestAvatar) throw new Error('No avatar in Jina');
+          const titleMatch = txt.match(/^Title:\s*(.+)$/m);
+          const png = await loadExternalImageAsCirclePNG(upgradeYtAvatarResolution(bestAvatar));
+          return {
+            circularPng: png,
+            handle: parsed.handle || '',
+            title: titleMatch ? titleMatch[1].replace(/\s*-\s*YouTube$/i, '').trim() : preTitle
+          };
+        })());
+
+        // JALUR 4: Public Invidious & Piped API instances
+        const idForApi = parsed.channelId || parsed.handle;
+        if (idForApi) {
+          const apiList = [
+            'https://inv.nadeko.net/api/v1/channels/' + encodeURIComponent(idForApi),
+            'https://invidious.nerdvpn.de/api/v1/channels/' + encodeURIComponent(idForApi),
+            'https://yt.artemislena.eu/api/v1/channels/' + encodeURIComponent(idForApi),
+            'https://pipedapi.kavin.rocks/channel/' + encodeURIComponent(idForApi),
+            'https://api.piped.private.coffee/channel/' + encodeURIComponent(idForApi)
+          ];
+          apiList.forEach(ep => {
+            tasks.push((async () => {
+              const res = await fetchWithTimeout(ep, {}, 9000);
+              if (!res.ok) throw new Error('API failed');
+              const data = await res.json();
+              let rawThumb = '';
+              let title = preTitle;
+              if (data && Array.isArray(data.authorThumbnails) && data.authorThumbnails.length > 0) {
+                const sorted = [...data.authorThumbnails].sort((a, b) => (b.width || 0) - (a.width || 0));
+                rawThumb = sorted[0].url;
+                title = data.author || title;
+              } else if (data && data.avatarUrl) {
+                rawThumb = data.avatarUrl;
+                title = data.name || title;
+              }
+              if (!rawThumb) throw new Error('No thumb in API');
+              const png = await loadExternalImageAsCirclePNG(upgradeYtAvatarResolution(rawThumb));
+              return { circularPng: png, handle: parsed.handle || '', title };
+            })());
+          });
+        }
+
+        // JALUR 5: CORS Proxy HTML (allorigins / corsproxy / codetabs)
+        const proxyUrls = [
+          async () => {
+            const r = await fetchWithTimeout('https://api.allorigins.win/get?url=' + encodeURIComponent(urlWithConsent), {}, 10000);
+            if (!r.ok) throw new Error('allorigins failed');
+            const j = await r.json();
+            return j.contents || '';
+          },
+          async () => {
+            const r = await fetchWithTimeout('https://corsproxy.io/?url=' + encodeURIComponent(urlWithConsent), {}, 10000);
+            if (!r.ok) throw new Error('corsproxy failed');
+            return await r.text();
+          },
+          async () => {
+            const r = await fetchWithTimeout('https://api.codetabs.com/v1/proxy?quest=' + encodeURIComponent(urlWithConsent), {}, 10000);
+            if (!r.ok) throw new Error('codetabs failed');
+            return await r.text();
+          }
+        ];
+
+        proxyUrls.forEach(fn => {
+          tasks.push((async () => {
+            const html = await fn();
+            const info = extractChannelInfoFromHtml(html);
+            if (!info.avatarUrl) throw new Error('No avatar in proxy HTML');
+            const png = await loadExternalImageAsCirclePNG(info.avatarUrl);
+            return { circularPng: png, handle: info.handle || parsed.handle || '', title: info.title || preTitle };
+          })());
+        });
+
+        // Jalankan semua jalur paralel — ambil yang paling cepat berhasil!
+        const result = await Promise.any(tasks);
+
+        document.querySelectorAll('.av-swatch').forEach(s => s.classList.remove('active'));
+        document.getElementById('input-avatar').value = '';
+        setLockedAvatar(result.circularPng);
+
+        const nameInput = document.getElementById('input-name');
+        const currentName = nameInput.value.trim();
+        if (currentName === '' || currentName === '@') {
+          if (result.handle) {
+            nameInput.value = result.handle;
+            onLiveInput();
+          } else if (result.title) {
+            nameInput.value = result.title;
+            onLiveInput();
+          }
+        }
+
+        statusEl.className = 'grab-status ok';
+        statusEl.textContent = 'Berhasil mengambil foto profil HD' + (result.title ? ' (' + result.title + ')' : (result.handle ? ' (' + result.handle + ')' : '')) + '!';
+        showToast('Foto profil YouTube berhasil diambil!');
+      } catch (err) {
+        statusEl.className = 'grab-status err';
+        const safeUrl = normalizeYouTubeChannelUrl(rawInput);
+        if (safeUrl) {
+          statusEl.innerHTML = 'Koneksi/proxy dibatasi oleh browser pada file lokal (<code>content://</code>). <a href="' + safeUrl + '" target="_blank" rel="noopener" style="color:#3ea6ff;text-decoration:underline;">Buka channel di tab baru</a> untuk simpan fotonya, lalu pilih lewat <b>Custom Avatar Upload</b> di bawah.';
+        } else {
+          statusEl.textContent = (err && err.message) ? err.message : 'Gagal mengambil foto profil. Silakan upload manual di bawah.';
+        }
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Ambil Foto';
+      }
+    }
+
+    const avatarThemes = [
+      ['#f48fb1', '#ce93d8'],
+      ['#5e35b1', '#3949ab'],
+      ['#00897b', '#00acc1'],
+      ['#e53935', '#fb8c00'],
+      ['#43a047', '#00897b'],
+      ['#37474f', '#546e7a']
+    ];
+
+    function initApp() {
+      const container = document.getElementById('avatar-presets');
+      avatarThemes.forEach((pair, idx) => {
+        const dataUrl = createDefaultAvatarPNG(pair[0], pair[1]);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'av-swatch' + (idx === 0 ? ' active' : '');
+        btn.title = 'Default Avatar ' + (idx + 1);
+        const im = document.createElement('img');
+        im.src = dataUrl;
+        btn.appendChild(im);
+
+        btn.onclick = () => {
+          document.querySelectorAll('.av-swatch').forEach(s => s.classList.remove('active'));
+          btn.classList.add('active');
+          document.getElementById('input-avatar').value = '';
+          setLockedAvatar(dataUrl);
+        };
+        container.appendChild(btn);
+
+        if (idx === 0) {
+          currentAvatarDataUrl = dataUrl;
+          document.getElementById('sc-avatar').src = dataUrl;
+        }
+      });
+
+      streamChats = [
+        {
+          id: 1,
+          name: '@',
+          badge: 'none',
+          avatar: currentAvatarDataUrl,
+          msg: '',
+          hasTranslate: false,
+          translateLabel: 'Diterjemahkan',
+          translatedMsg: ''
+        }
+      ];
+
+      document.getElementById('css-preset-select').value = 'yt-translate-card';
+      applyCssPreset();
+      renderAll();
+    }
+
+    function applyCssPreset() {
+      const key = document.getElementById('css-preset-select').value;
+      document.getElementById('css-editor').value = CSS_PRESETS[key] || '';
+      updateLiveCss();
+    }
+
+    function updateLiveCss() {
+      const cssText = document.getElementById('css-editor').value;
+      document.getElementById('custom-user-css').textContent = cssText;
+    }
+
+    function setLockedAvatar(pngDataUrl) {
+      currentAvatarDataUrl = pngDataUrl;
+      document.getElementById('sc-avatar').src = pngDataUrl;
+      if (currentMode === 'streamchat') {
+        syncLiveStreamItem();
+      }
+      renderAll();
+    }
+
+    function handleAvatarUpload(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          document.querySelectorAll('.av-swatch').forEach(s => s.classList.remove('active'));
+          const circularPng = cropImageToCirclePNG(img);
+          setLockedAvatar(circularPng);
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    const currencyConfig = {
+      USD: { symbol: '$', rate: 1, decimals: 2, presets: [1, 2, 5, 10, 20, 50, 100, 500] },
+      IDR: { symbol: 'Rp', rate: 10000, decimals: 0, presets: [10000, 20000, 50000, 100000, 200000, 500000, 1000000, 5000000] },
+      JPY: { symbol: '¥', rate: 100, decimals: 0, presets: [100, 200, 500, 1000, 2000, 5000, 10000, 50000] },
+      EUR: { symbol: '€', rate: 1, decimals: 2, presets: [1, 2, 5, 10, 20, 50, 100, 500] },
+      GBP: { symbol: '£', rate: 1, decimals: 2, presets: [1, 2, 5, 10, 20, 50, 100, 500] },
+      SGD: { symbol: 'S$', rate: 1.5, decimals: 2, presets: [2, 3, 8, 15, 30, 75, 150, 750] },
+      AUD: { symbol: 'A$', rate: 1.5, decimals: 2, presets: [2, 3, 8, 15, 30, 75, 150, 750] },
+      CAD: { symbol: 'CA$', rate: 1.4, decimals: 2, presets: [2, 3, 7, 14, 28, 70, 140, 700] }
+    };
+
+    const tierClasses = ['p-blue', 'p-cyan', 'p-teal', 'p-yellow', 'p-orange', 'p-magenta', 'p-red', 'p-red'];
+
+    function onCurrencyChange() {
+      const curr = document.getElementById('input-currency').value;
+      const cfg = currencyConfig[curr];
+      const presetContainer = document.getElementById('preset-buttons');
+      presetContainer.innerHTML = '';
+
+      cfg.presets.forEach((val, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'preset-btn ' + tierClasses[idx];
+        btn.textContent = formatMoney(val, curr);
+        btn.onclick = () => setAmount(val);
+        presetContainer.appendChild(btn);
+      });
+
+      document.getElementById('input-amount').value = cfg.presets[5];
+      renderAll();
+    }
+
+    function formatMoney(amount, curr) {
+      const cfg = currencyConfig[curr];
+      if (curr === 'IDR') return 'Rp' + Math.round(amount).toLocaleString('id-ID');
+      if (curr === 'JPY') return '¥' + Math.round(amount).toLocaleString('ja-JP');
+      return cfg.symbol + amount.toLocaleString('en-US', {
+        minimumFractionDigits: cfg.decimals,
+        maximumFractionDigits: cfg.decimals
+      });
+    }
+
+    function getBadgeSVG(type) {
+      const svgs = {
+        new: `<svg viewBox="0 0 16 16" width="15" height="15"><polygon points="8,1 10.2,5.5 15,6.2 11.5,9.6 12.3,14.5 8,12.2 3.7,14.5 4.5,9.6 1,6.2 5.8,5.5" fill="#2ba640"/></svg>`,
+        '1m': `<svg viewBox="0 0 16 16" width="15" height="15"><circle cx="8" cy="8" r="7" fill="#00bfa5"/><polygon points="8,3 9.5,6.2 13,6.7 10.5,9.1 11.1,12.6 8,11 4.9,12.6 5.5,9.1 3,6.7 6.5,6.2" fill="#fff"/></svg>`,
+        '6m': `<svg viewBox="0 0 16 16" width="15" height="15"><circle cx="8" cy="8" r="7" fill="#ffb300"/><polygon points="8,3 9.5,6.2 13,6.7 10.5,9.1 11.1,12.6 8,11 4.9,12.6 5.5,9.1 3,6.7 6.5,6.2" fill="#fff"/></svg>`,
+        '1y': `<svg viewBox="0 0 16 16" width="15" height="15"><circle cx="8" cy="8" r="7" fill="#e65100"/><polygon points="8,3 9.5,6.2 13,6.7 10.5,9.1 11.1,12.6 8,11 4.9,12.6 5.5,9.1 3,6.7 6.5,6.2" fill="#fff"/></svg>`,
+        '2y': `<svg viewBox="0 0 16 16" width="15" height="15"><circle cx="8" cy="8" r="7" fill="#d50000"/><polygon points="8,3 9.5,6.2 13,6.7 10.5,9.1 11.1,12.6 8,11 4.9,12.6 5.5,9.1 3,6.7 6.5,6.2" fill="#fff"/></svg>`,
+        mod: `<svg viewBox="0 0 16 16" width="15" height="15"><path fill="#5e84f1" d="M14.7 11.3l-4.6-4.6c.4-1.2.1-2.6-.9-3.6-1.1-1.1-2.7-1.3-4-.6l2.3 2.3-1.7 1.7-2.3-2.3c-.7 1.3-.5 2.9.6 4 1 1 2.4 1.3 3.6.9l4.6 4.6c.4.4 1 .4 1.4 0l1-1c.4-.4.4-1 0-1.4z"/></svg>`,
+        verified: `<svg viewBox="0 0 16 16" width="15" height="15"><circle cx="8" cy="8" r="7" fill="currentColor" opacity="0.85"/><path d="M6.5 11.2L3.8 8.5l1.1-1.1 1.6 1.6 4.6-4.6 1.1 1.1z" fill="#111"/></svg>`
+      };
+      return svgs[type] || '';
+    }
+
+    function getTierColors(usdEquivalent) {
+      if (usdEquivalent >= 100) {
+        return { name: 'Red Tier ($100+)', header: '#d00000', body: '#e62117', text: '#ffffff', authorOpacity: 0.85, allowBody: true };
+      } else if (usdEquivalent >= 50) {
+        return { name: 'Magenta Tier ($50+)', header: '#c2185b', body: '#e91e63', text: '#ffffff', authorOpacity: 0.85, allowBody: true };
+      } else if (usdEquivalent >= 20) {
+        return { name: 'Orange Tier ($20+)', header: '#e65100', body: '#f57c00', text: '#ffffff', authorOpacity: 0.85, allowBody: true };
+      } else if (usdEquivalent >= 10) {
+        return { name: 'Yellow Tier ($10+)', header: '#ffb300', body: '#ffca28', text: '#000000', authorOpacity: 0.75, allowBody: true };
+      } else if (usdEquivalent >= 5) {
+        return { name: 'Teal Tier ($5+)', header: '#00bfa5', body: '#1de9b6', text: '#000000', authorOpacity: 0.75, allowBody: true };
+      } else if (usdEquivalent >= 2) {
+        return { name: 'Cyan Tier ($2+)', header: '#00b8d4', body: '#00e5ff', text: '#000000', authorOpacity: 0.75, allowBody: true };
+      } else {
+        return { name: 'Blue Tier ($1)', header: '#1565c0', body: '#1565c0', text: '#ffffff', authorOpacity: 0.85, allowBody: false };
+      }
+    }
+
+    function setMode(mode, btn) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
+      btn.classList.add('active');
+
+      document.getElementById('money-controls').classList.toggle('hidden', mode !== 'superchat');
+      document.getElementById('milestone-controls').classList.toggle('hidden', mode !== 'milestone');
+      document.getElementById('translate-controls').classList.toggle('hidden', mode !== 'streamchat');
+      document.getElementById('streamchat-extra').classList.toggle('hidden', mode !== 'streamchat');
+
+      document.getElementById('capture-area').classList.toggle('hidden', mode !== 'streamchat');
+      document.getElementById('sc-card').classList.toggle('hidden', mode === 'streamchat');
+
+      const badgeLabel = document.getElementById('size-badge');
+      if (mode === 'streamchat') badgeLabel.textContent = 'Stream Chat Card (HD 3x Export)';
+      else if (mode === 'superchat') badgeLabel.textContent = 'Locked Size: 376px (HD 3x Export)';
+      else badgeLabel.textContent = 'Membership Milestone: 376px (HD 3x Export)';
+
+      renderAll();
+    }
+
+    function toggleTranslateBox() {
+      const checked = document.getElementById('input-has-translate').checked;
+      document.getElementById('translate-fields').classList.toggle('hidden', !checked);
+      onLiveInput();
+    }
+
+    function setAmount(val) {
+      document.getElementById('input-amount').value = val;
+      renderAll();
+    }
+
+    function setCanvasBg(cls, btn) {
+      const stage = document.getElementById('canvas-stage');
+      stage.className = 'canvas-stage ' + cls;
+      document.querySelectorAll('.bg-switchers .bg-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function getFormChatValues() {
+      return {
+        name: document.getElementById('input-name').value || '@',
+        badge: document.getElementById('input-badge').value,
+        avatar: currentAvatarDataUrl,
+        msg: document.getElementById('input-message').value,
+        hasTranslate: document.getElementById('input-has-translate').checked,
+        translateLabel: document.getElementById('input-translate-label').value || 'Diterjemahkan',
+        translatedMsg: document.getElementById('input-translated-msg').value
+      };
+    }
+
+    function syncLiveStreamItem() {
+      const vals = getFormChatValues();
+      if (editingChatId !== null) {
+        const idx = streamChats.findIndex(c => c.id === editingChatId);
+        if (idx !== -1) {
+          streamChats[idx] = { ...streamChats[idx], ...vals };
+        }
+      } else if (streamChats.length === 1) {
+        streamChats[0] = { ...streamChats[0], ...vals };
+      }
+    }
+
+    function onLiveInput() {
+      if (currentMode === 'streamchat') {
+        syncLiveStreamItem();
+      }
+      renderAll();
+    }
+
+    function addOrSaveQueueChat() {
+      const vals = getFormChatValues();
+      if (editingChatId !== null) {
+        const idx = streamChats.findIndex(c => c.id === editingChatId);
+        if (idx !== -1) streamChats[idx] = { id: editingChatId, ...vals };
+        editingChatId = null;
+        document.getElementById('btn-queue-chat').textContent = '+ Tambah Baris Chat ke Daftar';
+      } else {
+        streamChats.push({ id: Date.now(), ...vals });
+      }
+      document.getElementById('input-message').value = '';
+      document.getElementById('input-translated-msg').value = '';
+      renderAll();
+    }
+
+    function editQueueChat(id) {
+      const item = streamChats.find(c => c.id === id);
+      if (!item) return;
+      editingChatId = id;
+      document.getElementById('input-name').value = item.name;
+      document.getElementById('input-badge').value = item.badge;
+      document.getElementById('input-message').value = item.msg;
+      document.getElementById('input-has-translate').checked = !!item.hasTranslate;
+      document.getElementById('input-translate-label').value = item.translateLabel || 'Diterjemahkan';
+      document.getElementById('input-translated-msg').value = item.translatedMsg || '';
+      document.getElementById('translate-fields').classList.toggle('hidden', !item.hasTranslate);
+      currentAvatarDataUrl = item.avatar;
+      document.getElementById('sc-avatar').src = item.avatar;
+      document.getElementById('btn-queue-chat').textContent = 'Simpan Perubahan Baris Ini';
+      renderAll();
+    }
+
+    function deleteQueueChat(id) {
+      streamChats = streamChats.filter(c => c.id !== id);
+      if (editingChatId === id) {
+        editingChatId = null;
+        document.getElementById('btn-queue-chat').textContent = '+ Tambah Baris Chat ke Daftar';
+      }
+      renderAll();
+    }
+
+    function escapeHtml(str) {
+      return (str || '').replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderAll() {
+      const name = document.getElementById('input-name').value || '@';
+      const badge = document.getElementById('input-badge').value;
+      const message = document.getElementById('input-message').value;
+      document.getElementById('char-count').textContent = message.length + ' / 350';
+
+      if (currentMode === 'streamchat') {
+        renderStreamChat();
+        return;
+      }
+
+      const header = document.getElementById('sc-header');
+      const body = document.getElementById('sc-body');
+      const authorRow = document.getElementById('sc-author-row');
+      const primaryVal = document.getElementById('sc-primary-val');
+      const subtext = document.getElementById('sc-subtext');
+
+      document.getElementById('sc-author').textContent = name;
+      document.getElementById('sc-badge').innerHTML = getBadgeSVG(badge === 'owner' ? 'verified' : badge);
+
+      if (currentMode === 'milestone') {
+        const months = parseInt(document.getElementById('input-months').value) || 1;
+        const tierName = document.getElementById('input-tier-name').value || 'Member';
+
+        header.style.backgroundColor = '#0a8043';
+        header.style.color = '#ffffff';
+        body.style.backgroundColor = '#0f9d58';
+        body.style.color = '#ffffff';
+        authorRow.style.opacity = '0.9';
+
+        primaryVal.textContent = `Member for ${months} ${months === 1 ? 'month' : 'months'}`;
+        subtext.textContent = tierName;
+        subtext.classList.remove('hidden');
+
+        if (message.trim() === '') {
+          body.classList.add('hidden');
+        } else {
+          body.classList.remove('hidden');
+          body.textContent = message;
+        }
+        return;
+      }
+
+      // Super Chat mode
+      subtext.classList.add('hidden');
+      const curr = document.getElementById('input-currency').value;
+      const amount = parseFloat(document.getElementById('input-amount').value) || 0;
+      const usdEquiv = amount / currencyConfig[curr].rate;
+      const tier = getTierColors(usdEquiv);
+
+      document.getElementById('tier-label').textContent = tier.name;
+      primaryVal.textContent = formatMoney(amount, curr);
+
+      header.style.backgroundColor = tier.header;
+      header.style.color = tier.text;
+      body.style.backgroundColor = tier.body;
+      body.style.color = tier.text;
+      authorRow.style.opacity = String(tier.authorOpacity);
+
+      if (!tier.allowBody || message.trim() === '') {
+        body.classList.add('hidden');
+      } else {
+        body.classList.remove('hidden');
+        body.textContent = message;
+      }
+    }
+
+    function renderStreamChat() {
+      const queueBox = document.getElementById('chat-queue-box');
+      queueBox.innerHTML = '';
+
+      streamChats.forEach(c => {
+        const qDiv = document.createElement('div');
+        qDiv.className = 'queue-item';
+        qDiv.innerHTML = `
+          <div class="queue-info">
+            <img src="${c.avatar}" alt="" />
+            <div class="queue-text">
+              <div class="queue-name">${escapeHtml(c.name)}</div>
+              <div class="queue-msg">${escapeHtml(c.msg || '(kosong)')}${c.hasTranslate && c.translatedMsg ? ' → ' + escapeHtml(c.translatedMsg) : ''}</div>
+            </div>
+          </div>
+          <div class="queue-actions">
+            <button type="button" class="mini-btn" onclick="editQueueChat(${c.id})">Edit</button>
+            ${streamChats.length > 1 ? `<button type="button" class="mini-btn del" onclick="deleteQueueChat(${c.id})">✕</button>` : ''}
+          </div>
+        `;
+        queueBox.appendChild(qDiv);
+      });
+
+      const feedEl = document.getElementById('yt-chat-feed');
+      feedEl.innerHTML = '';
+
+      streamChats.forEach(c => {
+        const isMember = ['new', '1m', '6m', '1y', '2y'].includes(c.badge);
+        const isMod = c.badge === 'mod';
+        const isOwner = c.badge === 'owner';
+
+        let authorClass = 'yt-author';
+        if (isMember) authorClass += ' is-member';
+        else if (isMod) authorClass += ' is-mod';
+        else if (isOwner) authorClass += ' is-owner';
+
+        const badgeSvg = (!isOwner && c.badge !== 'none') ? `<span class="yt-sc-badge">${getBadgeSVG(c.badge)}</span>` : '';
+
+        const translateHtml = (c.hasTranslate && c.translatedMsg.trim() !== '') ? `
+          <div class="yt-translate-wrap">
+            <div class="yt-translate-badge">
+              <span class="yt-translate-icon">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
+                </svg>
+              </span>
+              <span>${escapeHtml(c.translateLabel || 'Diterjemahkan')}</span>
+            </div>
+            <div class="yt-translate-divider"></div>
+            <div class="yt-translated-text">${escapeHtml(c.translatedMsg)}</div>
+          </div>
+        ` : '';
+
+        const row = document.createElement('div');
+        row.className = 'yt-chat-row';
+        row.innerHTML = `
+          <img class="yt-avatar" src="${c.avatar}" alt="" />
+          <div class="yt-content">
+            <div class="yt-author-wrap">
+              <span class="${authorClass}">${escapeHtml(c.name)}</span>
+              ${badgeSvg}
+            </div>
+            <span class="yt-message">${escapeHtml(c.msg)}</span>
+            ${translateHtml}
+          </div>
+        `;
+        feedEl.appendChild(row);
+      });
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2500);
+    }
+
+    function wrapTextLines(ctx, text, maxWidth) {
+      const paragraphs = (text || '').split('\n');
+      const lines = [];
+      paragraphs.forEach(p => {
+        if (p === '') {
+          lines.push('');
+          return;
+        }
+        const words = p.split(' ');
+        let currentLine = '';
+        for (let i = 0; i < words.length; i++) {
+          const word = words[i];
+          const testLine = currentLine ? currentLine + ' ' + word : word;
+          if (ctx.measureText(testLine).width <= maxWidth) {
+            currentLine = testLine;
+          } else {
+            if (currentLine) lines.push(currentLine);
+            if (ctx.measureText(word).width > maxWidth) {
+              let chunk = '';
+              for (const ch of word) {
+                if (ctx.measureText(chunk + ch).width <= maxWidth) {
+                  chunk += ch;
+                } else {
+                  lines.push(chunk);
+                  chunk = ch;
+                }
+              }
+              currentLine = chunk;
+            } else {
+              currentLine = word;
+            }
+          }
+        }
+        if (currentLine) lines.push(currentLine);
+      });
+      return lines;
+    }
+
+    function drawRoundRect(ctx, x, y, w, h, r) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + w, y, x + w, y + h, r);
+      ctx.arcTo(x + w, y + h, x, y + h, r);
+      ctx.arcTo(x, y + h, x, y, r);
+      ctx.arcTo(x, y, x + w, y, r);
+      ctx.closePath();
+    }
+
+    function drawBadgeOnCanvas(ctx, type, x, y, color) {
+      if (!type || type === 'none' || type === 'owner') return 0;
+      ctx.save();
+      ctx.translate(x, y);
+      if (type === 'mod') {
+        ctx.fillStyle = '#5e84f1';
+        ctx.beginPath();
+        ctx.arc(7.5, 7.5, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.fillRect(6, 3.5, 3, 8);
+      } else if (type === 'verified') {
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.arc(7.5, 7.5, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = color === '#ffffff' ? '#111111' : '#ffffff';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(4.5, 7.8);
+        ctx.lineTo(6.7, 10);
+        ctx.lineTo(10.8, 5.2);
+        ctx.stroke();
+      } else {
+        const badgeColors = { new: '#2ba640', '1m': '#00bfa5', '6m': '#ffb300', '1y': '#e65100', '2y': '#d50000' };
+        ctx.fillStyle = badgeColors[type] || '#2ba640';
+        ctx.beginPath();
+        ctx.arc(7.5, 7.5, 6.8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(7.5, 7.5, 2.5, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+      return 20;
+    }
+
+    function loadImgPromise(src) {
+      return new Promise(resolve => {
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        img.src = src;
+      });
+    }
+
+    function getLiveComputedTheme() {
+      const cap = document.getElementById('capture-area');
+      const row = document.querySelector('#yt-chat-feed .yt-chat-row');
+      const author = document.querySelector('#yt-chat-feed .yt-author');
+      const msg = document.querySelector('#yt-chat-feed .yt-message');
+      const trText = document.querySelector('#yt-chat-feed .yt-translated-text');
+
+      const capCs = cap ? getComputedStyle(cap) : null;
+      const rowCs = row ? getComputedStyle(row) : null;
+      const authorCs = author ? getComputedStyle(author) : null;
+      const msgCs = msg ? getComputedStyle(msg) : null;
+      const trCs = trText ? getComputedStyle(trText) : null;
+
+      return {
+        capBg: capCs ? capCs.backgroundColor : 'rgba(0, 0, 0, 0)',
+        capBorder: capCs && parseFloat(capCs.borderWidth) > 0 ? capCs.borderColor : null,
+        rowBg: rowCs ? rowCs.backgroundColor : 'rgba(24, 24, 27, 0.94)',
+        rowBorder: rowCs && parseFloat(rowCs.borderWidth) > 0 ? rowCs.borderColor : null,
+        rowRadius: rowCs ? (parseFloat(rowCs.borderTopLeftRadius) || 16) : 16,
+        authorColor: authorCs ? authorCs.color : '#a8a8b3',
+        msgColor: msgCs ? msgCs.color : '#f4f4f6',
+        trColor: trCs ? trCs.color : '#b4b4be'
+      };
+    }
+
+    function renderToExportCanvas() {
+      return new Promise(async (resolve) => {
+        const scale = 3;
+
+        if (currentMode === 'streamchat') {
+          const theme = getLiveComputedTheme();
+          const cardW = 396;
+          const gap = 10;
+          const padX = 18;
+          const padY = 14;
+          const avSize = 36;
+          const avGap = 14;
+
+          const mCtx = document.createElement('canvas').getContext('2d');
+          const layouts = [];
+          let totalH = 0;
+
+          for (let i = 0; i < streamChats.length; i++) {
+            const c = streamChats[i];
+            const avImg = await loadImgPromise(c.avatar);
+            const textMaxW = cardW - padX * 2 - avSize - avGap;
+
+            mCtx.font = '400 17px Roboto, Arial, sans-serif';
+            const msgLines = c.msg ? wrapTextLines(mCtx, c.msg, textMaxW) : [];
+
+            const hasTr = !!(c.hasTranslate && c.translatedMsg && c.translatedMsg.trim() !== '');
+            mCtx.font = '400 16px Roboto, Arial, sans-serif';
+            const trLines = hasTr ? wrapTextLines(mCtx, c.translatedMsg, textMaxW) : [];
+
+            const authorH = 22;
+            const msgH = msgLines.length * 22.5;
+            const trH = hasTr ? (8 + 25 + 8 + trLines.length * 21.5) : 0;
+            const innerH = Math.max(avSize, authorH + msgH + trH);
+            const boxH = padY * 2 + innerH;
+
+            layouts.push({ c, avImg, msgLines, hasTr, trLines, boxH, y: totalH });
+            totalH += boxH + (i < streamChats.length - 1 ? gap : 0);
+          }
+
+          if (totalH === 0) totalH = 80;
+
+          const outCanvas = document.createElement('canvas');
+          outCanvas.width = cardW * scale;
+          outCanvas.height = totalH * scale;
+          const ctx = outCanvas.getContext('2d');
+          ctx.scale(scale, scale);
+          ctx.imageSmoothingEnabled = true;
+          ctx.imageSmoothingQuality = 'high';
+
+          if (theme.capBg && theme.capBg !== 'rgba(0, 0, 0, 0)' && theme.capBg !== 'transparent') {
+            drawRoundRect(ctx, 0, 0, cardW, totalH, 14);
+            ctx.fillStyle = theme.capBg;
+            ctx.fill();
+            if (theme.capBorder) {
+              ctx.strokeStyle = theme.capBorder;
+              ctx.lineWidth = 1.5;
+              ctx.stroke();
+            }
+          }
+
+          for (const it of layouts) {
+            drawRoundRect(ctx, 0, it.y, cardW, it.boxH, theme.rowRadius);
+            if (theme.rowBg && theme.rowBg !== 'rgba(0, 0, 0, 0)' && theme.rowBg !== 'transparent') {
+              ctx.fillStyle = theme.rowBg;
+              ctx.fill();
+            }
+            if (theme.rowBorder) {
+              ctx.strokeStyle = theme.rowBorder;
+              ctx.lineWidth = 1;
+              ctx.stroke();
+            }
+
+            const avX = padX;
+            const avY = it.y + padY + 2;
+            if (it.avImg) {
+              ctx.save();
+              ctx.beginPath();
+              ctx.arc(avX + avSize / 2, avY + avSize / 2, avSize / 2, 0, Math.PI * 2);
+              ctx.clip();
+              ctx.drawImage(it.avImg, avX, avY, avSize, avSize);
+              ctx.restore();
+            }
+
+            const tx = padX + avSize + avGap;
+            const maxW = cardW - tx - padX;
+            let curY = it.y + padY;
+
+            const isMember = ['new', '1m', '6m', '1y', '2y'].includes(it.c.badge);
+            const isMod = it.c.badge === 'mod';
+            const isOwner = it.c.badge === 'owner';
+
+            ctx.textBaseline = 'top';
+            if (isOwner) {
+              ctx.font = '700 13px Roboto, Arial, sans-serif';
+              const owW = Math.min(ctx.measureText(it.c.name).width + 14, maxW);
+              drawRoundRect(ctx, tx, curY, owW, 20, 10);
+              ctx.fillStyle = '#ffd600';
+              ctx.fill();
+              ctx.fillStyle = '#0f0f0f';
+              ctx.fillText(it.c.name, tx + 7, curY + 3, owW - 14);
+            } else {
+              ctx.fillStyle = isMember ? '#2ba640' : (isMod ? '#3ea6ff' : theme.authorColor);
+              ctx.font = '600 16px Roboto, Arial, sans-serif';
+              ctx.fillText(it.c.name, tx, curY, maxW - 22);
+              const nw = Math.min(ctx.measureText(it.c.name).width, maxW - 22);
+              if (it.c.badge && it.c.badge !== 'none') {
+                drawBadgeOnCanvas(ctx, it.c.badge, tx + nw + 6, curY + 1, theme.authorColor);
+              }
+            }
+
+            curY += 22;
+            ctx.fillStyle = theme.msgColor;
+            ctx.font = '400 17px Roboto, Arial, sans-serif';
+            it.msgLines.forEach(ln => {
+              ctx.fillText(ln, tx, curY, maxW);
+              curY += 22.5;
+            });
+
+            if (it.hasTr) {
+              curY += 8;
+              drawRoundRect(ctx, tx, curY, 18, 18, 4);
+              ctx.fillStyle = 'rgba(150, 150, 160, 0.22)';
+              ctx.fill();
+
+              ctx.fillStyle = theme.msgColor;
+              ctx.font = '700 10px Roboto, Arial, sans-serif';
+              ctx.fillText('文A', tx + 2.5, curY + 3);
+
+              ctx.fillStyle = '#9e9ea8';
+              ctx.font = '500 13px Roboto, Arial, sans-serif';
+              ctx.fillText(it.c.translateLabel || 'Diterjemahkan', tx + 24, curY + 2, maxW - 24);
+
+              curY += 25;
+              ctx.fillStyle = 'rgba(150, 150, 160, 0.25)';
+              ctx.fillRect(tx, curY, maxW, 1);
+
+              curY += 8;
+              ctx.fillStyle = theme.trColor;
+              ctx.font = '400 16px Roboto, Arial, sans-serif';
+              it.trLines.forEach(ln => {
+                ctx.fillText(ln, tx, curY, maxW);
+                curY += 21.5;
+              });
+            }
+          }
+
+          resolve(outCanvas);
+          return;
+        }
+
+        // SUPER CHAT & MEMBERSHIP CARD EXPORT (376px)
+        const cardW = 376;
+        const padX = 16;
+        const headerH = currentMode === 'milestone' ? 68 : 60;
+
+        const name = document.getElementById('input-name').value || 'Anonymous';
+        const badge = document.getElementById('input-badge').value;
+        const message = document.getElementById('input-message').value;
+
+        let headerBg, bodyBg, textColor, authorAlpha, primaryText, subText = '', showBody = false;
+
+        if (currentMode === 'milestone') {
+          const months = parseInt(document.getElementById('input-months').value) || 1;
+          const tierName = document.getElementById('input-tier-name').value || 'Member';
+          headerBg = '#0a8043';
+          bodyBg = '#0f9d58';
+          textColor = '#ffffff';
+          authorAlpha = 0.9;
+          primaryText = `Member for ${months} ${months === 1 ? 'month' : 'months'}`;
+          subText = tierName;
+          showBody = message.trim() !== '';
+        } else {
+          const curr = document.getElementById('input-currency').value;
+          const amount = parseFloat(document.getElementById('input-amount').value) || 0;
+          const usdEquiv = amount / currencyConfig[curr].rate;
+          const tier = getTierColors(usdEquiv);
+          headerBg = tier.header;
+          bodyBg = tier.body;
+          textColor = tier.text;
+          authorAlpha = tier.authorOpacity;
+          primaryText = formatMoney(amount, curr);
+          showBody = tier.allowBody && message.trim() !== '';
+        }
+
+        const measureCanvas = document.createElement('canvas');
+        const mCtx = measureCanvas.getContext('2d');
+        mCtx.font = '400 14px Roboto, Arial, sans-serif';
+        const lines = showBody ? wrapTextLines(mCtx, message, cardW - padX * 2) : [];
+        const lineHeight = 20.5;
+        const bodyH = showBody ? (12 + lines.length * lineHeight + 12) : 0;
+        const totalH = headerH + bodyH;
+
+        const outCanvas = document.createElement('canvas');
+        outCanvas.width = cardW * scale;
+        outCanvas.height = totalH * scale;
+        const ctx = outCanvas.getContext('2d');
+        ctx.scale(scale, scale);
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+
+        drawRoundRect(ctx, 0, 0, cardW, totalH, 8);
+        ctx.clip();
+
+        ctx.fillStyle = headerBg;
+        ctx.fillRect(0, 0, cardW, headerH);
+
+        if (bodyH > 0) {
+          ctx.fillStyle = bodyBg;
+          ctx.fillRect(0, headerH, cardW, bodyH);
+        }
+
+        const avatarImg = await loadImgPromise(currentAvatarDataUrl);
+        const avSize = 40;
+        const avX = 16;
+        const avY = (headerH - avSize) / 2;
+
+        if (avatarImg) {
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(avX + avSize / 2, avY + avSize / 2, avSize / 2, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          ctx.drawImage(avatarImg, avX, avY, avSize, avSize);
+          ctx.restore();
+        }
+
+        const textX = avX + avSize + 12;
+        const maxTextW = cardW - textX - 16;
+        ctx.save();
+        ctx.globalAlpha = authorAlpha;
+        ctx.fillStyle = textColor;
+        ctx.font = '500 13px Roboto, Arial, sans-serif';
+        ctx.textBaseline = 'top';
+        const authorY = subText ? 11 : 13;
+        ctx.fillText(name, textX, authorY, maxTextW - (badge !== 'none' ? 22 : 0));
+        const nameW = Math.min(ctx.measureText(name).width, maxTextW - 22);
+        ctx.restore();
+
+        if (badge !== 'none') {
+          drawBadgeOnCanvas(ctx, badge === 'owner' ? 'verified' : badge, textX + nameW + 5, authorY, textColor);
+        }
+
+        ctx.fillStyle = textColor;
+        ctx.font = '700 15px Roboto, Arial, sans-serif';
+        ctx.textBaseline = 'top';
+        ctx.fillText(primaryText, textX, subText ? 28 : 30, maxTextW);
+
+        if (subText) {
+          ctx.save();
+          ctx.globalAlpha = 0.85;
+          ctx.font = '500 12px Roboto, Arial, sans-serif';
+          ctx.fillText(subText, textX, 46, maxTextW);
+          ctx.restore();
+        }
+
+        if (showBody) {
+          ctx.fillStyle = textColor;
+          ctx.font = '400 14px Roboto, Arial, sans-serif';
+          ctx.textBaseline = 'top';
+          lines.forEach((line, idx) => {
+            ctx.fillText(line, padX, headerH + 12 + idx * lineHeight);
+          });
+        }
+
+        resolve(outCanvas);
+      });
+    }
+
+    function downloadImage() {
+      renderToExportCanvas().then(canvas => {
+        const link = document.createElement('a');
+        const safeName = (document.getElementById('input-name').value || 'chat').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+        link.download = `${currentMode}_${safeName}.png`;
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+        showToast('PNG downloaded!');
+      });
+    }
+
+    function copyToClipboard() {
+      renderToExportCanvas().then(canvas => {
+        canvas.toBlob(blob => {
+          navigator.clipboard.write([
+            new ClipboardItem({ 'image/png': blob })
+          ]).then(() => {
+            showToast('Image copied to clipboard!');
+          }).catch(() => {
+            showToast('Clipboard blocked by browser, use Download PNG.');
+          });
+        });
+      });
+    }
+
+    initApp();
+  </script>
+</body>
+</html>
