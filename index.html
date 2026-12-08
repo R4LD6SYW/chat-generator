@@ -844,178 +844,444 @@
     .toast.show {
       opacity: 1;
     }
+  
+    /* 4 MODE TABS */
+    .mode-tabs {
+      grid-template-columns: repeat(4, 1fr);
+    }
+
+    /* POLLING EDITOR & PREVIEW STYLES */
+    .poll-editor-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .poll-option-row {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background-color: #141414;
+      padding: 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .poll-option-subrow {
+      display: grid;
+      grid-template-columns: 1fr 1fr 40px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .poll-percent-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .poll-percent-wrap input {
+      padding-right: 26px;
+    }
+
+    .poll-percent-wrap span {
+      position: absolute;
+      right: 10px;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+
+    .btn-poll-highlight {
+      background-color: #2f2f2f;
+      color: #cccccc;
+      border: 1px solid #444;
+      border-radius: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 9px 6px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-poll-highlight.active {
+      background-color: #0077ff;
+      border-color: #0077ff;
+      color: #ffffff;
+    }
+
+    .btn-poll-del {
+      background-color: #3d181c;
+      color: #ff7b89;
+      border: 1px solid #5e242b;
+      border-radius: 8px;
+      font-weight: 700;
+      padding: 9px 0;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .poll-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      background: #141414;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    /* POLLING PREVIEW CARD */
+    #poll-capture-area {
+      width: 396px;
+      padding: 46px 16px 24px 16px;
+      border-radius: 16px;
+      background: linear-gradient(180deg, #33b5ff 0%, #005ce6 100%);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      transition: background 0.25s ease, padding 0.25s ease;
+    }
+
+    #poll-capture-area.no-bg {
+      background: transparent;
+      padding: 40px 6px 10px 6px;
+    }
+
+    .poll-card {
+      position: relative;
+      width: 100%;
+      background-color: #ffffff;
+      border-radius: 22px;
+      padding: 44px 18px 24px 18px;
+      box-shadow: 0 10px 25px rgba(0, 40, 110, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    .q-avatar-badge {
+      position: absolute;
+      top: -32px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background-color: #e6e6e6;
+      border: 4px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 800;
+      color: #666666;
+      user-select: none;
+    }
+
+    .poll-title {
+      font-size: 20px;
+      font-weight: 600;
+      color: #222222;
+      text-align: center;
+      line-height: 1.3;
+      min-height: 26px;
+      word-break: break-word;
+    }
+
+    .poll-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .poll-bar {
+      position: relative;
+      width: 100%;
+      min-height: 46px;
+      background-color: #e6e6e6;
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      gap: 10px;
+    }
+
+    .poll-fill {
+      position: absolute;
+      top: 0;
+      left: 0;
+      height: 100%;
+      background-color: #cccccc;
+      transition: width 0.25s ease, background-color 0.25s ease;
+      z-index: 1;
+    }
+
+    .poll-bar.highlighted .poll-fill {
+      background-color: #0077ff;
+    }
+
+    .poll-left {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .radio-circle {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid #888888;
+      background-color: transparent;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .poll-bar.highlighted .radio-circle {
+      border-color: #111111;
+      background-color: #ffffff;
+    }
+
+    .poll-bar.highlighted .radio-circle::after {
+      content: "";
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #0077ff;
+    }
+
+    .poll-label {
+      font-size: 15px;
+      font-weight: 600;
+      color: #222222;
+      word-break: break-word;
+    }
+
+    .poll-percent {
+      position: relative;
+      z-index: 2;
+      font-size: 15px;
+      font-weight: 700;
+      color: #222222;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
   </style>
   <style id="custom-user-css"></style>
 </head>
 <body>
 
   <header class="app-header">
-    <h1>YouTube Chat &amp; Super Chat Generator</h1>
-    <p>Stream Chat + Custom CSS &amp; Translate, Super Chat (USD / Multi-Currency) &amp; Membership Tool</p>
+    <h1>YouTube Chat, Super Chat, Membership &amp; Polling Generator</h1>
+    <p>Stream Chat + Custom CSS &amp; Translate, Super Chat, Membership &amp; Polling Card Generator</p>
   </header>
 
   <div class="main-layout">
     <div class="controls-panel">
-      <!-- 3 MODE TABS (NO SUPER STICKER) -->
+      <!-- 4 MODE TABS -->
       <div class="mode-tabs">
         <button class="mode-tab active" onclick="setMode('streamchat', this)">Stream Chat</button>
         <button class="mode-tab" onclick="setMode('superchat', this)">Super Chat</button>
         <button class="mode-tab" onclick="setMode('milestone', this)">Membership</button>
+        <button class="mode-tab" onclick="setMode('polling', this)">Polling</button>
       </div>
 
-      <!-- USERNAME & BADGE -->
-      <div class="form-row">
-        <div class="form-group" style="flex: 1.35;">
-          <label>Username</label>
-          <input type="text" id="input-name" placeholder="Contoh: @username" value="@" oninput="onLiveInput()" />
-        </div>
-        <div class="form-group" style="flex: 1;">
-          <label>Role / Badge</label>
-          <select id="input-badge" onchange="onLiveInput()">
-            <option value="none" selected>None</option>
-            <option value="new">New Member (Green)</option>
-            <option value="1m">1 Month (Teal)</option>
-            <option value="6m">6 Months (Yellow)</option>
-            <option value="1y">1 Year (Orange)</option>
-            <option value="2y">2+ Years (Red)</option>
-            <option value="mod">Moderator (Wrench)</option>
-            <option value="owner">Channel Owner</option>
-            <option value="verified">Verified Check</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- SUPER CHAT MONEY CONTROLS -->
-      <div id="money-controls" class="hidden">
+      <!-- CHAT / SUPERCHAT / MEMBERSHIP SHARED & SPECIFIC CONTROLS -->
+      <div id="chat-shared-controls" style="display:flex; flex-direction:column; gap:14px;">
+        <!-- USERNAME & BADGE -->
         <div class="form-row">
-          <div class="form-group" style="flex: 0.9;">
-            <label>Currency</label>
-            <select id="input-currency" onchange="onCurrencyChange()">
-              <option value="USD" selected>USD ($)</option>
-              <option value="IDR">IDR (Rp)</option>
-              <option value="JPY">JPY (¥)</option>
-              <option value="EUR">EUR (€)</option>
-              <option value="GBP">GBP (£)</option>
-              <option value="SGD">SGD (S$)</option>
-              <option value="AUD">AUD (A$)</option>
-              <option value="CAD">CAD (CA$)</option>
+          <div class="form-group" style="flex: 1.35;">
+            <label>Username</label>
+            <input type="text" id="input-name" placeholder="Contoh: @username" value="@" oninput="onLiveInput()" />
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label>Role / Badge</label>
+            <select id="input-badge" onchange="onLiveInput()">
+              <option value="none" selected>None</option>
+              <option value="new">New Member (Green)</option>
+              <option value="1m">1 Month (Teal)</option>
+              <option value="6m">6 Months (Yellow)</option>
+              <option value="1y">1 Year (Orange)</option>
+              <option value="2y">2+ Years (Red)</option>
+              <option value="mod">Moderator (Wrench)</option>
+              <option value="owner">Channel Owner</option>
+              <option value="verified">Verified Check</option>
             </select>
           </div>
-          <div class="form-group" style="flex: 1.4;">
-            <label>Amount <span id="tier-label" style="color:#ff5252;">Magenta Tier</span></label>
-            <input type="number" id="input-amount" value="50" min="0.5" step="0.01" oninput="renderAll()" />
+        </div>
+
+        <!-- SUPER CHAT MONEY CONTROLS -->
+        <div id="money-controls" class="hidden">
+          <div class="form-row">
+            <div class="form-group" style="flex: 0.9;">
+              <label>Currency</label>
+              <select id="input-currency" onchange="onCurrencyChange()">
+                <option value="USD" selected>USD ($)</option>
+                <option value="IDR">IDR (Rp)</option>
+                <option value="JPY">JPY (¥)</option>
+                <option value="EUR">EUR (€)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="SGD">SGD (S$)</option>
+                <option value="AUD">AUD (A$)</option>
+                <option value="CAD">CAD (CA$)</option>
+              </select>
+            </div>
+            <div class="form-group" style="flex: 1.4;">
+              <label>Amount <span id="tier-label" style="color:#ff5252;">Magenta Tier</span></label>
+              <input type="number" id="input-amount" value="50" min="0.5" step="0.01" oninput="renderAll()" />
+            </div>
+          </div>
+
+          <div class="preset-grid" id="preset-buttons">
+            <button type="button" class="preset-btn p-blue" onclick="setAmount(1)">$1</button>
+            <button type="button" class="preset-btn p-cyan" onclick="setAmount(2)">$2</button>
+            <button type="button" class="preset-btn p-teal" onclick="setAmount(5)">$5</button>
+            <button type="button" class="preset-btn p-yellow" onclick="setAmount(10)">$10</button>
+            <button type="button" class="preset-btn p-orange" onclick="setAmount(20)">$20</button>
+            <button type="button" class="preset-btn p-magenta" onclick="setAmount(50)">$50</button>
+            <button type="button" class="preset-btn p-red" onclick="setAmount(100)">$100</button>
+            <button type="button" class="preset-btn p-red" onclick="setAmount(500)">$500</button>
           </div>
         </div>
 
-        <div class="preset-grid" id="preset-buttons">
-          <button type="button" class="preset-btn p-blue" onclick="setAmount(1)">$1</button>
-          <button type="button" class="preset-btn p-cyan" onclick="setAmount(2)">$2</button>
-          <button type="button" class="preset-btn p-teal" onclick="setAmount(5)">$5</button>
-          <button type="button" class="preset-btn p-yellow" onclick="setAmount(10)">$10</button>
-          <button type="button" class="preset-btn p-orange" onclick="setAmount(20)">$20</button>
-          <button type="button" class="preset-btn p-magenta" onclick="setAmount(50)">$50</button>
-          <button type="button" class="preset-btn p-red" onclick="setAmount(100)">$100</button>
-          <button type="button" class="preset-btn p-red" onclick="setAmount(500)">$500</button>
+        <!-- MEMBERSHIP MILESTONE CONTROLS -->
+        <div id="milestone-controls" class="hidden">
+          <div class="form-row">
+            <div class="form-group">
+              <label>Months Member</label>
+              <input type="number" id="input-months" value="" min="1" max="120" oninput="renderAll()" />
+            </div>
+            <div class="form-group">
+              <label>Membership Tier Name</label>
+              <input type="text" id="input-tier-name" placeholder="VIP Member" value="" oninput="renderAll()" />
+            </div>
+          </div>
+        </div>
+
+        <!-- MESSAGE INPUT + YOUTUBE EMOTE PICKER -->
+        <div class="form-group">
+          <label>Message <span id="char-count">0 / 350</span></label>
+          <textarea id="input-message" maxlength="350" placeholder="Tulis pesan chat di sini atau klik emot YouTube di bawah..." oninput="onLiveInput()"></textarea>
+          <div class="emote-picker-wrap">
+            <div class="emote-picker-header">
+              <span><strong>YouTube Emotes</strong> (Klik untuk sisipkan ke pesan)</span>
+              <span style="font-size:0.72rem; color:#888;">100 Emot</span>
+            </div>
+            <div class="emote-grid" id="yt-emote-grid"></div>
+          </div>
+        </div>
+
+        <!-- TRANSLATE BOX (STREAM CHAT MODE) -->
+        <div class="translate-box" id="translate-controls">
+          <label class="checkbox-row">
+            <input type="checkbox" id="input-has-translate" onchange="toggleTranslateBox()" />
+            <span>Aktifkan "Diterjemahkan" (Translate)</span>
+          </label>
+          <div id="translate-fields" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+            <input type="text" id="input-translate-label" value="Diterjemahkan" placeholder="Label (contoh: Diterjemahkan)" oninput="onLiveInput()" />
+            <textarea id="input-translated-msg" style="min-height:54px;" placeholder="Tulis hasil terjemahan di sini..." oninput="onLiveInput()"></textarea>
+          </div>
+        </div>
+
+        <!-- YOUTUBE CHANNEL AVATAR GRABBER -->
+        <div class="grabber-box">
+          <label>Ambil Foto Profil dari Link Channel YouTube (HD)</label>
+          <div class="grabber-row">
+            <input type="text" id="input-yt-url" placeholder="https://www.youtube.com/@handle atau @handle" onkeydown="if(event.key==='Enter'){event.preventDefault();grabYouTubeAvatar();}" />
+            <button type="button" class="btn-grab" id="btn-grab-avatar" onclick="grabYouTubeAvatar()">Ambil Foto</button>
+          </div>
+          <div class="grab-status" id="grab-status">Mendukung link channel (<code>youtube.com/@handle</code>, <code>/channel/UC...</code>), link video/shorts, atau langsung ketik <code>@handle</code>.</div>
+        </div>
+
+        <!-- LOCKED DEFAULT AVATAR SELECTOR + AUTO-CROP UPLOAD -->
+        <div class="form-group">
+          <label>Default Avatar (Locked Circle Fit)</label>
+          <div class="avatar-presets" id="avatar-presets"></div>
+        </div>
+
+        <div class="form-group">
+          <label>Custom Avatar Upload (Auto-Cropped Circle)</label>
+          <input type="file" id="input-avatar" accept="image/*" onchange="handleAvatarUpload(event)" />
+        </div>
+
+        <!-- STREAM CHAT QUEUE & PRESET + LIVE CSS EDITOR -->
+        <div id="streamchat-extra" style="display:flex; flex-direction:column; gap:12px;">
+          <button type="button" class="btn-add-chat" id="btn-queue-chat" onclick="addOrSaveQueueChat()">+ Tambah Baris Chat ke Daftar</button>
+
+          <div class="chat-queue-box" id="chat-queue-box"></div>
+
+          <!-- PRESET TEMPLATE CSS + LIVE CSS EDITOR -->
+          <div class="css-box">
+            <div class="form-group">
+              <label>Pilih Preset Template CSS</label>
+              <select id="css-preset-select" onchange="applyCssPreset()">
+                <option value="yt-translate-card">YouTube Translate Card (Dark Rounded - Seperti Gambar)</option>
+                <option value="glass-overlay">Transparent Glass Overlay (Cocok Thumbnail)</option>
+                <option value="yt-dark">YouTube Dark Default (Clean)</option>
+                <option value="speech-bubble">Modern Rounded Speech Bubble</option>
+                <option value="neon-stream">Neon Gaming / Cyberpunk Glow</option>
+                <option value="yt-light">YouTube Light Mode</option>
+                <option value="minimal-shadow">No-Box Text Only + Heavy Drop Shadow</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>Live CSS Editor (Otomatis Update Preview)</label>
+              <textarea id="css-editor" class="css-editor" spellcheck="false" oninput="updateLiveCss()"></textarea>
+            </div>
+
+            <div class="css-help">
+              <strong>Selector CSS yang tersedia:</strong><br>
+              <code>#capture-area</code> (wadah utama),
+              <code>.yt-chat-row</code> (kotak chat),
+              <code>.yt-avatar</code> (foto profil),
+              <code>.yt-author</code> (username),
+              <code>.yt-message</code> (teks utama),
+              <code>.yt-translate-badge</code> (ikon &amp; teks Diterjemahkan),
+              <code>.yt-translate-divider</code> (garis pemisah),
+              <code>.yt-translated-text</code> (teks terjemahan).
+            </div>
+          </div>
         </div>
       </div>
 
-      <!-- MEMBERSHIP MILESTONE CONTROLS -->
-      <div id="milestone-controls" class="hidden">
-        <div class="form-row">
-          <div class="form-group">
-            <label>Months Member</label>
-            <input type="number" id="input-months" value="" min="1" max="120" oninput="renderAll()" />
-          </div>
-          <div class="form-group">
-            <label>Membership Tier Name</label>
-            <input type="text" id="input-tier-name" placeholder="VIP Member" value="" oninput="renderAll()" />
-          </div>
+      <!-- POLLING CONTROLS -->
+      <div id="polling-controls" class="poll-editor-box hidden">
+        <div class="form-group">
+          <label>Judul / Pertanyaan Polling</label>
+          <input type="text" id="poll-input-title" value="" placeholder="Ketik pertanyaan polling..." oninput="updatePollTitle()" />
         </div>
-      </div>
 
-      <!-- MESSAGE INPUT + YOUTUBE EMOTE PICKER -->
-      <div class="form-group">
-        <label>Message <span id="char-count">0 / 350</span></label>
-        <textarea id="input-message" maxlength="350" placeholder="Tulis pesan chat di sini atau klik emot YouTube di bawah..." oninput="onLiveInput()"></textarea>
-        <div class="emote-picker-wrap">
-          <div class="emote-picker-header">
-            <span><strong>YouTube Emotes</strong> (Klik untuk sisipkan ke pesan)</span>
-            <span style="font-size:0.72rem; color:#888;">100 Emot</span>
-          </div>
-          <div class="emote-grid" id="yt-emote-grid"></div>
+        <div class="form-group">
+          <label>Daftar Peserta &amp; Persentase Manual</label>
+          <div id="poll-editor-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
         </div>
-      </div>
 
-      <!-- TRANSLATE BOX (STREAM CHAT MODE) -->
-      <div class="translate-box" id="translate-controls">
-        <label class="checkbox-row">
-          <input type="checkbox" id="input-has-translate" onchange="toggleTranslateBox()" />
-          <span>Aktifkan "Diterjemahkan" (Translate)</span>
-        </label>
-        <div id="translate-fields" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
-          <input type="text" id="input-translate-label" value="Diterjemahkan" placeholder="Label (contoh: Diterjemahkan)" oninput="onLiveInput()" />
-          <textarea id="input-translated-msg" style="min-height:54px;" placeholder="Tulis hasil terjemahan di sini..." oninput="onLiveInput()"></textarea>
+        <button type="button" class="btn-add-chat" onclick="addPollOption()">+ Tambah Peserta</button>
+
+        <div class="translate-box">
+          <label class="checkbox-row" style="justify-content: space-between;">
+            <span>Background Biru Gradasi (Matikan untuk Transparan)</span>
+            <input type="checkbox" id="poll-toggle-bg" checked onchange="togglePollBackground()" />
+          </label>
         </div>
-      </div>
 
-      <!-- YOUTUBE CHANNEL AVATAR GRABBER -->
-      <div class="grabber-box">
-        <label>Ambil Foto Profil dari Link Channel YouTube (HD)</label>
-        <div class="grabber-row">
-          <input type="text" id="input-yt-url" placeholder="https://www.youtube.com/@handle atau @handle" onkeydown="if(event.key==='Enter'){event.preventDefault();grabYouTubeAvatar();}" />
-          <button type="button" class="btn-grab" id="btn-grab-avatar" onclick="grabYouTubeAvatar()">Ambil Foto</button>
-        </div>
-        <div class="grab-status" id="grab-status">Mendukung link channel (<code>youtube.com/@handle</code>, <code>/channel/UC...</code>), link video/shorts, atau langsung ketik <code>@handle</code>.</div>
-      </div>
-
-      <!-- LOCKED DEFAULT AVATAR SELECTOR + AUTO-CROP UPLOAD -->
-      <div class="form-group">
-        <label>Default Avatar (Locked Circle Fit)</label>
-        <div class="avatar-presets" id="avatar-presets"></div>
-      </div>
-
-      <div class="form-group">
-        <label>Custom Avatar Upload (Auto-Cropped Circle)</label>
-        <input type="file" id="input-avatar" accept="image/*" onchange="handleAvatarUpload(event)" />
-      </div>
-
-      <!-- STREAM CHAT QUEUE & PRESET + LIVE CSS EDITOR -->
-      <div id="streamchat-extra" style="display:flex; flex-direction:column; gap:12px;">
-        <button type="button" class="btn-add-chat" id="btn-queue-chat" onclick="addOrSaveQueueChat()">+ Tambah Baris Chat ke Daftar</button>
-
-        <div class="chat-queue-box" id="chat-queue-box"></div>
-
-        <!-- PRESET TEMPLATE CSS + LIVE CSS EDITOR -->
-        <div class="css-box">
-          <div class="form-group">
-            <label>Pilih Preset Template CSS</label>
-            <select id="css-preset-select" onchange="applyCssPreset()">
-              <option value="yt-translate-card">YouTube Translate Card (Dark Rounded - Seperti Gambar)</option>
-              <option value="glass-overlay">Transparent Glass Overlay (Cocok Thumbnail)</option>
-              <option value="yt-dark">YouTube Dark Default (Clean)</option>
-              <option value="speech-bubble">Modern Rounded Speech Bubble</option>
-              <option value="neon-stream">Neon Gaming / Cyberpunk Glow</option>
-              <option value="yt-light">YouTube Light Mode</option>
-              <option value="minimal-shadow">No-Box Text Only + Heavy Drop Shadow</option>
-            </select>
-          </div>
-
-          <div class="form-group">
-            <label>Live CSS Editor (Otomatis Update Preview)</label>
-            <textarea id="css-editor" class="css-editor" spellcheck="false" oninput="updateLiveCss()"></textarea>
-          </div>
-
-          <div class="css-help">
-            <strong>Selector CSS yang tersedia:</strong><br>
-            <code>#capture-area</code> (wadah utama),
-            <code>.yt-chat-row</code> (kotak chat),
-            <code>.yt-avatar</code> (foto profil),
-            <code>.yt-author</code> (username),
-            <code>.yt-message</code> (teks utama),
-            <code>.yt-translate-badge</code> (ikon &amp; teks Diterjemahkan),
-            <code>.yt-translate-divider</code> (garis pemisah),
-            <code>.yt-translated-text</code> (teks terjemahan).
-          </div>
+        <div class="poll-total-row">
+          <span>Total Persentase:</span>
+          <strong id="poll-total-percent" style="color: #f59e0b; font-size: 0.95rem;">0%</strong>
         </div>
       </div>
 
@@ -1058,6 +1324,15 @@
             </div>
           </div>
           <div class="yt-sc-body" id="sc-body"></div>
+        </div>
+
+        <!-- POLLING CARD PREVIEW -->
+        <div id="poll-capture-area" class="hidden">
+          <div class="poll-card">
+            <div class="q-avatar-badge">Q</div>
+            <div class="poll-title" id="poll-preview-title"></div>
+            <div class="poll-options-list" id="poll-preview-list"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -1814,6 +2089,7 @@
       ];
 
       initEmotePicker();
+      renderPolling();
       document.getElementById('css-preset-select').value = 'yt-translate-card';
       applyCssPreset();
       renderAll();
@@ -1933,20 +2209,30 @@
       document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
       btn.classList.add('active');
 
+      const isPoll = mode === 'polling';
+      document.getElementById('chat-shared-controls').classList.toggle('hidden', isPoll);
+      document.getElementById('polling-controls').classList.toggle('hidden', !isPoll);
+
       document.getElementById('money-controls').classList.toggle('hidden', mode !== 'superchat');
       document.getElementById('milestone-controls').classList.toggle('hidden', mode !== 'milestone');
       document.getElementById('translate-controls').classList.toggle('hidden', mode !== 'streamchat');
       document.getElementById('streamchat-extra').classList.toggle('hidden', mode !== 'streamchat');
 
       document.getElementById('capture-area').classList.toggle('hidden', mode !== 'streamchat');
-      document.getElementById('sc-card').classList.toggle('hidden', mode === 'streamchat');
+      document.getElementById('sc-card').classList.toggle('hidden', mode !== 'superchat' && mode !== 'milestone');
+      document.getElementById('poll-capture-area').classList.toggle('hidden', !isPoll);
 
       const badgeLabel = document.getElementById('size-badge');
       if (mode === 'streamchat') badgeLabel.textContent = 'Stream Chat Card (HD 3x Export)';
       else if (mode === 'superchat') badgeLabel.textContent = 'Locked Size: 376px (HD 3x Export)';
-      else badgeLabel.textContent = 'Membership Milestone: 376px (HD 3x Export)';
+      else if (mode === 'milestone') badgeLabel.textContent = 'Membership Milestone: 376px (HD 3x Export)';
+      else badgeLabel.textContent = 'Polling Card Q-Badge (HD 3x Export)';
 
-      renderAll();
+      if (isPoll) {
+        renderPolling();
+      } else {
+        renderAll();
+      }
     }
 
     function toggleTranslateBox() {
@@ -2418,9 +2704,326 @@
       };
     }
 
+
+    /* ================= POLLING GENERATOR MODULE ================= */
+    let pollData = [
+      { text: "", percent: "", isBlue: false },
+      { text: "", percent: "", isBlue: false },
+      { text: "", percent: "", isBlue: false }
+    ];
+
+    function renderPolling() {
+      const editorList = document.getElementById("poll-editor-list");
+      const previewList = document.getElementById("poll-preview-list");
+      if (!editorList || !previewList) return;
+
+      editorList.innerHTML = "";
+      previewList.innerHTML = "";
+
+      let total = 0;
+
+      pollData.forEach((item, index) => {
+        const hasPercent = item.percent !== "" && item.percent !== null && !isNaN(parseFloat(item.percent));
+        const numericPercent = hasPercent ? parseFloat(item.percent) : 0;
+        total += numericPercent;
+        const clampedWidth = Math.max(0, Math.min(100, numericPercent));
+
+        const row = document.createElement("div");
+        row.className = "poll-option-row";
+        row.innerHTML = `
+          <input type="text" value="${escapeHtml(item.text)}" placeholder="Ketik nama peserta..." oninput="updatePollOptionText(${index}, this.value)">
+          <div class="poll-option-subrow">
+            <div class="poll-percent-wrap">
+              <input type="number" step="0.1" min="0" max="100" inputmode="decimal" value="${escapeHtml(String(item.percent))}" placeholder="0" oninput="updatePollOptionPercent(${index}, this.value)">
+              <span>%</span>
+            </div>
+            <button type="button" class="btn-poll-highlight ${item.isBlue ? 'active' : ''}" onclick="togglePollBlue(${index})">
+              ${item.isBlue ? 'Biru (Aktif)' : 'Abu-abu'}
+            </button>
+            <button type="button" class="btn-poll-del" onclick="removePollOption(${index})" title="Hapus peserta">✕</button>
+          </div>
+        `;
+        editorList.appendChild(row);
+
+        const bar = document.createElement("div");
+        bar.className = `poll-bar ${item.isBlue ? 'highlighted' : ''}`;
+        bar.innerHTML = `
+          <div class="poll-fill" style="width: ${clampedWidth}%;"></div>
+          <div class="poll-left">
+            <div class="radio-circle"></div>
+            <div class="poll-label">${escapeHtml(item.text)}</div>
+          </div>
+          <div class="poll-percent">${hasPercent ? numericPercent + " %" : ""}</div>
+        `;
+        previewList.appendChild(bar);
+      });
+
+      const totalEl = document.getElementById("poll-total-percent");
+      const roundedTotal = Math.round(total * 10) / 10;
+      totalEl.textContent = roundedTotal + "%";
+      totalEl.style.color = roundedTotal === 100 ? "#10b981" : "#f59e0b";
+    }
+
+    function renderPollingPreviewOnly() {
+      const previewList = document.getElementById("poll-preview-list");
+      previewList.innerHTML = "";
+      let total = 0;
+
+      pollData.forEach((item) => {
+        const hasPercent = item.percent !== "" && item.percent !== null && !isNaN(parseFloat(item.percent));
+        const numericPercent = hasPercent ? parseFloat(item.percent) : 0;
+        total += numericPercent;
+        const clampedWidth = Math.max(0, Math.min(100, numericPercent));
+
+        const bar = document.createElement("div");
+        bar.className = `poll-bar ${item.isBlue ? 'highlighted' : ''}`;
+        bar.innerHTML = `
+          <div class="poll-fill" style="width: ${clampedWidth}%;"></div>
+          <div class="poll-left">
+            <div class="radio-circle"></div>
+            <div class="poll-label">${escapeHtml(item.text)}</div>
+          </div>
+          <div class="poll-percent">${hasPercent ? numericPercent + " %" : ""}</div>
+        `;
+        previewList.appendChild(bar);
+      });
+
+      const totalEl = document.getElementById("poll-total-percent");
+      const roundedTotal = Math.round(total * 10) / 10;
+      totalEl.textContent = roundedTotal + "%";
+      totalEl.style.color = roundedTotal === 100 ? "#10b981" : "#f59e0b";
+    }
+
+    function updatePollTitle() {
+      const val = document.getElementById("poll-input-title").value;
+      document.getElementById("poll-preview-title").textContent = val;
+    }
+
+    function updatePollOptionText(index, value) {
+      pollData[index].text = value;
+      renderPollingPreviewOnly();
+    }
+
+    function updatePollOptionPercent(index, value) {
+      pollData[index].percent = value;
+      renderPollingPreviewOnly();
+    }
+
+    function togglePollBlue(index) {
+      pollData[index].isBlue = !pollData[index].isBlue;
+      renderPolling();
+    }
+
+    function togglePollBackground() {
+      const captureArea = document.getElementById("poll-capture-area");
+      const isChecked = document.getElementById("poll-toggle-bg").checked;
+      captureArea.classList.toggle("no-bg", !isChecked);
+    }
+
+    function addPollOption() {
+      pollData.push({ text: "", percent: "", isBlue: false });
+      renderPolling();
+    }
+
+    function removePollOption(index) {
+      if (pollData.length <= 1) {
+        showToast("Minimal harus ada 1 peserta polling.");
+        return;
+      }
+      pollData.splice(index, 1);
+      renderPolling();
+    }
+
+    function renderPollingToCanvas(scale) {
+      const hasBg = document.getElementById("poll-toggle-bg").checked;
+      const titleText = document.getElementById("poll-input-title").value || "";
+
+      const outerW = 396;
+      const padSide = hasBg ? 16 : 6;
+      const padTop = hasBg ? 46 : 40;
+      const padBottom = hasBg ? 24 : 10;
+      const cardW = outerW - padSide * 2;
+      const cardPadX = 18;
+      const cardPadTop = 44;
+      const cardPadBottom = 24;
+      const innerW = cardW - cardPadX * 2;
+
+      const mCtx = document.createElement("canvas").getContext("2d");
+      mCtx.font = "600 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+      const titleLines = titleText ? wrapTextLines(mCtx, titleText, innerW) : [""];
+      const titleLineH = 26;
+      const titleH = Math.max(26, titleLines.length * titleLineH);
+
+      const barLayouts = pollData.map(item => {
+        const hasPercent = item.percent !== "" && item.percent !== null && !isNaN(parseFloat(item.percent));
+        const numPct = hasPercent ? parseFloat(item.percent) : 0;
+        const pctStr = hasPercent ? (numPct + " %") : "";
+
+        mCtx.font = "700 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+        const pctW = pctStr ? mCtx.measureText(pctStr).width : 0;
+        const labelMaxW = innerW - 28 - 16 - 10 - (pctStr ? pctW + 10 : 0);
+
+        mCtx.font = "600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+        const labelLines = item.text ? wrapTextLines(mCtx, item.text, Math.max(60, labelMaxW)) : [""];
+        const barH = Math.max(46, 16 + labelLines.length * 20);
+        return { item, hasPercent, numPct, pctStr, labelLines, barH };
+      });
+
+      const barsTotalH = barLayouts.reduce((acc, b, idx) => acc + b.barH + (idx > 0 ? 12 : 0), 0);
+      const cardH = cardPadTop + titleH + 16 + barsTotalH + cardPadBottom;
+      const totalH = padTop + cardH + padBottom;
+
+      const outCanvas = document.createElement("canvas");
+      outCanvas.width = outerW * scale;
+      outCanvas.height = totalH * scale;
+      const ctx = outCanvas.getContext("2d");
+      ctx.scale(scale, scale);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = "high";
+
+      if (hasBg) {
+        drawRoundRect(ctx, 0, 0, outerW, totalH, 16);
+        const grad = ctx.createLinearGradient(0, 0, 0, totalH);
+        grad.addColorStop(0, "#33b5ff");
+        grad.addColorStop(1, "#005ce6");
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      const cardX = padSide;
+      const cardY = padTop;
+
+      // White card with subtle shadow
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 40, 110, 0.22)";
+      ctx.shadowBlur = 25;
+      ctx.shadowOffsetY = 10;
+      drawRoundRect(ctx, cardX, cardY, cardW, cardH, 22);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.restore();
+
+      // Q Avatar Badge at top center of card
+      const badgeR = 32;
+      const badgeCx = cardX + cardW / 2;
+      const badgeCy = cardY;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.12)";
+      ctx.shadowBlur = 10;
+      ctx.shadowOffsetY = 3;
+      ctx.beginPath();
+      ctx.arc(badgeCx, badgeCy, badgeR, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.arc(badgeCx, badgeCy, badgeR - 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#e6e6e6";
+      ctx.fill();
+
+      ctx.fillStyle = "#666666";
+      ctx.font = "800 30px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Q", badgeCx, badgeCy + 1);
+
+      // Poll Title
+      let curY = cardY + cardPadTop;
+      ctx.fillStyle = "#222222";
+      ctx.font = "600 20px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+      if (titleText) {
+        titleLines.forEach(line => {
+          ctx.fillText(line, cardX + cardW / 2, curY);
+          curY += titleLineH;
+        });
+      } else {
+        curY += titleH;
+      }
+
+      curY += 16;
+
+      // Poll Option Bars
+      barLayouts.forEach(b => {
+        const barX = cardX + cardPadX;
+        const barY = curY;
+
+        ctx.save();
+        drawRoundRect(ctx, barX, barY, innerW, b.barH, 12);
+        ctx.clip();
+
+        // Base grey bar
+        ctx.fillStyle = "#e6e6e6";
+        ctx.fillRect(barX, barY, innerW, b.barH);
+
+        // Progress fill
+        const clamped = Math.max(0, Math.min(100, b.numPct));
+        if (clamped > 0) {
+          ctx.fillStyle = b.item.isBlue ? "#0077ff" : "#cccccc";
+          ctx.fillRect(barX, barY, innerW * (clamped / 100), b.barH);
+        }
+        ctx.restore();
+
+        // Radio Circle
+        const radioCx = barX + 14 + 8;
+        const radioCy = barY + b.barH / 2;
+        ctx.beginPath();
+        ctx.arc(radioCx, radioCy, 7, 0, Math.PI * 2);
+        if (b.item.isBlue) {
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#111111";
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(radioCx, radioCy, 3.5, 0, Math.PI * 2);
+          ctx.fillStyle = "#0077ff";
+          ctx.fill();
+        } else {
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = "#888888";
+          ctx.stroke();
+        }
+
+        // Option Label
+        ctx.fillStyle = "#222222";
+        ctx.font = "600 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+        ctx.textAlign = "left";
+        ctx.textBaseline = "top";
+        const textBlockH = b.labelLines.length * 20;
+        let textY = barY + (b.barH - textBlockH) / 2 + 2;
+        b.labelLines.forEach(ln => {
+          ctx.fillText(ln, barX + 14 + 16 + 10, textY);
+          textY += 20;
+        });
+
+        // Percentage Text
+        if (b.pctStr) {
+          ctx.fillStyle = "#222222";
+          ctx.font = "700 15px -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif";
+          ctx.textAlign = "right";
+          ctx.textBaseline = "middle";
+          ctx.fillText(b.pctStr, barX + innerW - 14, barY + b.barH / 2 + 1);
+        }
+
+        curY += b.barH + 12;
+      });
+
+      return outCanvas;
+    }
+
     function renderToExportCanvas() {
       return new Promise(async (resolve) => {
         const scale = 3;
+
+        if (currentMode === 'polling') {
+          resolve(renderPollingToCanvas(scale));
+          return;
+        }
 
         if (currentMode === 'streamchat') {
           const theme = getLiveComputedTheme();
@@ -2689,7 +3292,10 @@
     function downloadImage() {
       renderToExportCanvas().then(canvas => {
         const link = document.createElement('a');
-        const safeName = (document.getElementById('input-name').value || 'chat').replace(/[^a-z0-9]/gi, '_').toLowerCase();
+        const rawName = currentMode === 'polling'
+          ? (document.getElementById('poll-input-title').value || 'q_badge')
+          : (document.getElementById('input-name').value || 'chat');
+        const safeName = rawName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
         link.download = `${currentMode}_${safeName}.png`;
         link.href = canvas.toDataURL('image/png');
         link.click();
