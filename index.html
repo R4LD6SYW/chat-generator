@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YouTube Stream Chat, Super Chat & Membership Generator</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
-  <style>
+  <title>YouTube Stream Chat, Super Chat, Membership, Polling & YT Raid Generator</title>
+
+
+<style>
     :root {
       --bg-app: #0f0f0f;
       --bg-panel: #1a1a1a;
@@ -657,15 +656,37 @@
 
     .yt-author-wrap {
       display: flex;
-      align-items: center;
+      align-items: center;      /* username & badge sejajar di tengah vertikal */
       gap: 6px;
-      margin-bottom: 4px;
+      min-height: 20px;
+      margin-bottom: 2px;
     }
 
     .yt-author {
+      display: inline-flex;
+      align-items: center;
+      min-height: 20px;
+      line-height: 20px;        /* tinggi baris tetap = tinggi badge row */
       color: #a8a8b3;
       font-size: 16px;
       font-weight: 600;
+    }
+
+    .yt-author-wrap .yt-sc-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      line-height: 0;
+      align-self: center;
+    }
+
+    .yt-author-wrap .yt-sc-badge svg {
+      display: block;
+      width: 15px;
+      height: 15px;
     }
 
     .yt-author.is-member { color: #2ba640; }
@@ -673,9 +694,10 @@
     .yt-author.is-owner {
       background: #ffd600;
       color: #0f0f0f;
-      padding: 1px 7px;
+      padding: 0 7px;
       border-radius: 10px;
       font-size: 13px;
+      height: 20px;
     }
 
     .yt-message {
@@ -710,8 +732,8 @@
       width: 18px;
       height: 18px;
       border-radius: 4px;
-      background: rgba(255, 255, 255, 0.14);
-      color: #e4e4ec;
+      background: rgba(255, 255, 255, 0.08);
+      color: #c9c9d3;
       flex-shrink: 0;
     }
 
@@ -845,9 +867,121 @@
       opacity: 1;
     }
   
-    /* 4 MODE TABS */
+    /* 5 MODE TABS */
     .mode-tabs {
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: repeat(5, 1fr);
+    }
+
+    .mode-tab {
+      padding: 9px 4px;
+      font-size: 0.78rem;
+    }
+
+    /* YT RAID EDITOR & PREVIEW STYLES */
+    .raid-editor-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .raid-status-msg {
+      font-size: 0.78rem;
+      min-height: 16px;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    .raid-status-msg.info { color: var(--accent); }
+    .raid-status-msg.err { color: #ff6b6b; }
+    .raid-status-msg.ok { color: #4cd964; }
+
+    #raid-capture-area {
+      padding: 6px;
+      border-radius: 16px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .yt-raid-card {
+      width: 520px;
+      min-width: 520px;
+      background-color: #0f0f0f;
+      border-radius: 14px;
+      padding: 16px 16px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      font-family: 'Roboto', Arial, sans-serif;
+      user-select: none;
+    }
+
+    .yt-raid-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .yt-raid-user {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .yt-raid-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      object-fit: cover;
+      background-color: #272727;
+      flex-shrink: 0;
+      margin-top: 2px;
+      display: block;
+    }
+
+    .yt-raid-text {
+      color: #f1f1f1;
+      font-size: 15px;
+      line-height: 1.38;
+      font-weight: 400;
+      letter-spacing: 0.1px;
+      word-break: break-word;
+    }
+
+    .yt-raid-kebab {
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f1f1f1;
+      flex-shrink: 0;
+      margin-right: -4px;
+    }
+
+    .yt-raid-bottom {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 2px;
+    }
+
+    .yt-raid-btn-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 34px;
+      padding: 0 16px;
+      border-radius: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background-color: transparent;
+      color: #f1f1f1;
+      font-size: 13.5px;
+      font-weight: 500;
+      letter-spacing: 0.2px;
     }
 
     /* POLLING EDITOR & PREVIEW STYLES */
@@ -1079,30 +1213,314 @@
       white-space: nowrap;
       flex-shrink: 0;
     }
+  
+    /* =========================================================
+       ANDROID / MOBILE RESPONSIVE OPTIMIZATIONS
+       ========================================================= */
+    * {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 12px 10px 84px 10px;
+      }
+
+      header.app-header {
+        margin-bottom: 14px;
+      }
+
+      header.app-header h1 {
+        font-size: 1.15rem;
+        line-height: 1.3;
+      }
+
+      header.app-header p {
+        font-size: 0.78rem;
+      }
+
+      .main-layout {
+        flex-direction: column;
+        gap: 16px;
+        align-items: stretch;
+      }
+
+      .controls-panel {
+        max-width: 100%;
+        padding: 14px 12px;
+        border-radius: 12px;
+        gap: 12px;
+      }
+
+      .mode-tabs {
+        display: flex;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        gap: 6px;
+        padding: 5px;
+      }
+
+      .mode-tabs::-webkit-scrollbar {
+        display: none;
+      }
+
+      .mode-tab {
+        flex: 0 0 auto;
+        padding: 10px 12px;
+        font-size: 0.82rem;
+        white-space: nowrap;
+        min-height: 40px;
+      }
+
+      .form-row {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      /* Username + Role/Badge tetap berdampingan di HP */
+      .form-row.row-keep {
+        flex-direction: row;
+        gap: 10px;
+      }
+
+      .form-row.row-keep > .form-group {
+        min-width: 0;
+      }
+
+      .form-row.row-keep input,
+      .form-row.row-keep select {
+        width: 100%;
+        min-width: 0;
+        height: 44px;
+        box-sizing: border-box;
+      }
+
+      /* Prevent iOS/Android auto-zoom on input focus (font-size >= 16px) */
+      input[type="text"],
+      input[type="number"],
+      textarea,
+      select {
+        font-size: 16px !important;
+        padding: 11px 12px;
+        min-height: 44px;
+      }
+
+      textarea.css-editor {
+        font-size: 13px !important;
+        min-height: 150px;
+      }
+
+      .grabber-row {
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .btn-grab {
+        min-height: 44px;
+        padding: 10px 14px;
+        font-size: 0.9rem;
+        width: 100%;
+      }
+
+      .av-swatch {
+        width: 40px;
+        height: 40px;
+      }
+
+      .emote-grid {
+        grid-template-columns: repeat(6, 1fr);
+        max-height: 168px;
+      }
+
+      .emote-btn {
+        min-height: 40px;
+      }
+
+      .mini-btn {
+        padding: 6px 10px;
+        font-size: 0.78rem;
+        min-height: 32px;
+      }
+
+      .poll-option-subrow {
+        grid-template-columns: 1fr 1fr 44px;
+      }
+
+      .btn-poll-highlight,
+      .btn-poll-del {
+        min-height: 42px;
+      }
+
+      /* Sticky bottom export bar on mobile */
+      .action-buttons {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 900;
+        background: rgba(18, 18, 22, 0.96);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+        border-top: 1px solid var(--border-color);
+        padding: 10px 12px;
+        margin-top: 0;
+        gap: 8px;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        min-height: 44px;
+        font-size: 0.9rem;
+        padding: 10px 12px;
+      }
+
+      /* Preview panel responsive scaling */
+      .preview-panel {
+        min-width: 0;
+        width: 100%;
+      }
+
+      .preview-toolbar {
+        padding: 10px 12px;
+        gap: 8px;
+      }
+
+      .bg-switchers {
+        flex-wrap: wrap;
+        width: 100%;
+      }
+
+      .bg-btn {
+        padding: 7px 10px;
+        min-height: 34px;
+        flex: 1;
+        text-align: center;
+      }
+
+      .canvas-stage {
+        min-height: 240px;
+        padding: 20px 10px;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        justify-content: flex-start;
+      }
+
+      #capture-area,
+      #poll-capture-area {
+        width: 100%;
+        max-width: 396px;
+        margin: 0 auto;
+      }
+
+      .yt-sc-card {
+        width: 100%;
+        max-width: 376px;
+        margin: 0 auto;
+      }
+
+      #raid-capture-area {
+        margin: 0 auto;
+      }
+
+      .toast {
+        bottom: 72px;
+        left: 16px;
+        right: 16px;
+        text-align: center;
+      }
+    }
+
+    /* ANDROID-FRIENDLY MODE SELECTOR & VIEWPORT AUTO-FIT */
+    .mode-selector-card {
+      background: #121216;
+      border: 1px solid #343440;
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mode-selector-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #f1f1f1;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .mode-badge-pill {
+      background: rgba(62, 166, 255, 0.16);
+      color: #3ea6ff;
+      border: 1px solid rgba(62, 166, 255, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    select.android-mode-select {
+      width: 100%;
+      background: #23232b;
+      border: 1.5px solid #3ea6ff;
+      color: #ffffff;
+      font-size: 16px !important;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-radius: 10px;
+      min-height: 48px;
+      cursor: pointer;
+    }
+
+    @media (max-width: 768px) {
+      .canvas-stage {
+        justify-content: center;
+        overflow-x: hidden;
+        padding: 18px 8px;
+      }
+
+      #raid-capture-area {
+        transform-origin: top center;
+      }
+    }
+
   </style>
   <style id="custom-user-css"></style>
 </head>
 <body>
 
   <header class="app-header">
-    <h1>YouTube Chat, Super Chat, Membership &amp; Polling Generator</h1>
-    <p>Stream Chat + Custom CSS &amp; Translate, Super Chat, Membership &amp; Polling Card Generator</p>
+    <h1>YouTube Chat, Super Chat, Membership, Polling &amp; YT Raid Generator</h1>
+    <p>Stream Chat + Custom CSS &amp; Translate, Super Chat, Membership, Polling &amp; YT Raid Banner Generator</p>
   </header>
 
   <div class="main-layout">
     <div class="controls-panel">
-      <!-- 4 MODE TABS -->
-      <div class="mode-tabs">
-        <button class="mode-tab active" onclick="setMode('streamchat', this)">Stream Chat</button>
-        <button class="mode-tab" onclick="setMode('superchat', this)">Super Chat</button>
-        <button class="mode-tab" onclick="setMode('milestone', this)">Membership</button>
-        <button class="mode-tab" onclick="setMode('polling', this)">Polling</button>
+      <!-- ANDROID-FRIENDLY MODE SELECTOR (NO TABS) -->
+      <div class="mode-selector-card">
+        <label for="mode-select-dropdown" class="mode-selector-label">
+          <span>Pilih Mode Generator</span>
+          <span class="mode-badge-pill" id="active-mode-pill">Stream Chat</span>
+        </label>
+        <select id="mode-select-dropdown" class="android-mode-select" onchange="setMode(this.value)">
+          <option value="streamchat" selected>💬 Stream Chat</option>
+          <option value="superchat">💸 Super Chat</option>
+          <option value="milestone">⭐ Membership Milestone</option>
+          <option value="polling">📊 Polling Card</option>
+          <option value="ytraid">🚀 YT RAID Banner</option>
+        </select>
       </div>
 
       <!-- CHAT / SUPERCHAT / MEMBERSHIP SHARED & SPECIFIC CONTROLS -->
       <div id="chat-shared-controls" style="display:flex; flex-direction:column; gap:14px;">
         <!-- USERNAME & BADGE -->
-        <div class="form-row">
+        <div class="form-row row-keep">
           <div class="form-group" style="flex: 1.35;">
             <label>Username</label>
             <input type="text" id="input-name" placeholder="Contoh: @username" value="@" oninput="onLiveInput()" />
@@ -1227,15 +1645,14 @@
           <div class="css-box">
             <div class="form-group">
               <label>Pilih Preset Template CSS</label>
-              <select id="css-preset-select" onchange="applyCssPreset()">
-                <option value="yt-translate-card">YouTube Translate Card (Dark Rounded - Seperti Gambar)</option>
-                <option value="glass-overlay">Transparent Glass Overlay (Cocok Thumbnail)</option>
-                <option value="yt-dark">YouTube Dark Default (Clean)</option>
-                <option value="speech-bubble">Modern Rounded Speech Bubble</option>
-                <option value="neon-stream">Neon Gaming / Cyberpunk Glow</option>
-                <option value="yt-light">YouTube Light Mode</option>
-                <option value="minimal-shadow">No-Box Text Only + Heavy Drop Shadow</option>
-              </select>
+<select id="css-preset-select" onchange="applyCssPreset()">
+  <option value="glass-overlay" selected>Transparent Glass Overlay (Cocok Thumbnail)</option>
+  <option value="yt-dark">YouTube Dark Default (Clean)</option>
+  <option value="speech-bubble">Modern Rounded Speech Bubble</option>
+  <option value="neon-stream">Neon Gaming / Cyberpunk Glow</option>
+  <option value="yt-light">YouTube Light Mode</option>
+  <option value="minimal-shadow">No-Box Text Only + Heavy Drop Shadow</option>
+</select>
             </div>
 
             <div class="form-group">
@@ -1282,6 +1699,44 @@
         <div class="poll-total-row">
           <span>Total Persentase:</span>
           <strong id="poll-total-percent" style="color: #f59e0b; font-size: 0.95rem;">0%</strong>
+        </div>
+      </div>
+
+      <!-- YT RAID CONTROLS (dari youtube-raid-generator-v4.html) -->
+      <div id="ytraid-controls" class="raid-editor-box hidden">
+        <div class="grabber-box">
+          <label for="raid-yt-url">Ambil Foto Profil dari Link Channel YouTube (HD)</label>
+          <div class="grabber-row">
+            <input type="text" id="raid-yt-url" placeholder="" onkeydown="if(event.key==='Enter'){event.preventDefault();clearTimeout(raidDebounceTimer);fetchRaidChannelData(true);}" oninput="onRaidUrlInput()" />
+            <button type="button" class="btn-grab" id="raid-fetch-btn" onclick="fetchRaidChannelData(true)">Ambil HD</button>
+          </div>
+          <div id="raid-status-msg" class="raid-status-msg"></div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="raid-channel-name">Nama Channel</label>
+            <input type="text" id="raid-channel-name" value="" placeholder="" oninput="updateRaidPreview()" />
+          </div>
+          <div class="form-group">
+            <label for="raid-lang-select">Preset Bahasa YouTube</label>
+            <select id="raid-lang-select" onchange="applyRaidLanguagePreset()" oninput="applyRaidLanguagePreset()">
+              <option value="id" selected>Indonesia (Default)</option>
+              <option value="en">English (US)</option>
+              <option value="jp">日本語 (Japanese)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label for="raid-suffix-input">Teks Pesan Raid</label>
+            <input type="text" id="raid-suffix-input" value="dan penontonnya baru saja bergabung. Sapalah!" oninput="updateRaidPreview()" />
+          </div>
+          <div class="form-group">
+            <label for="raid-btn-text">Teks Tombol</label>
+            <input type="text" id="raid-btn-text" value="Pelajari lebih lanjut" oninput="updateRaidPreview()" />
+          </div>
         </div>
       </div>
 
@@ -1334,6 +1789,26 @@
             <div class="poll-options-list" id="poll-preview-list"></div>
           </div>
         </div>
+
+        <!-- YT RAID BANNER PREVIEW -->
+        <div id="raid-capture-area" class="hidden">
+          <div id="raidBanner" class="yt-raid-card">
+            <div class="yt-raid-top">
+              <div class="yt-raid-user">
+                <img id="raidPreviewAvatar" class="yt-raid-avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23272727'/><circle cx='50' cy='38' r='18' fill='%23777'/><path d='M20 85c0-17 13-30 30-30s30 13 30 30' fill='%23777'/></svg>" alt="Avatar">
+                <div id="raidPreviewText" class="yt-raid-text">dan penontonnya baru saja bergabung. Sapalah!</div>
+              </div>
+              <div class="yt-raid-kebab">
+                <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
+                  <path d="M12 16.5c.83 0 1.5.67 1.5 1.5s-.67 1.5-1.5 1.5-1.5-.67-1.5-1.5.67-1.5 1.5-1.5zM10.5 12c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5-1.5.67-1.5 1.5zm0-6c0 .83.67 1.5 1.5 1.5s1.5-.67 1.5-1.5-.67-1.5-1.5-1.5-1.5.67-1.5 1.5z"/>
+                </svg>
+              </div>
+            </div>
+            <div class="yt-raid-bottom">
+              <div id="raidPreviewBtnText" class="yt-raid-btn-pill">Pelajari lebih lanjut</div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -1342,71 +1817,16 @@
 
   <script>
     const CSS_PRESETS = {
-      'yt-translate-card': `/* YouTube Translate Card (Dark Rounded - Seperti Gambar) */
-#capture-area {
-  background: transparent;
-}
-.yt-chat-row {
-  background: rgba(24, 24, 27, 0.94);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 16px;
-  padding: 14px 18px;
-  align-items: flex-start;
-  gap: 14px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
-}
-.yt-avatar {
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  min-height: 36px !important;
-  max-width: 36px !important;
-  max-height: 36px !important;
-  margin-top: 2px;
-}
-.yt-author-wrap {
-  display: flex;
-  margin-bottom: 4px;
-}
-.yt-author {
-  color: #a8a8b3;
-  font-size: 16px;
-  font-weight: 600;
-}
-.yt-message {
-  display: block;
-  color: #f4f4f6;
-  font-size: 17px;
-  font-weight: 400;
-  line-height: 1.35;
-}
-.yt-translate-wrap {
-  margin-top: 8px;
-}
-.yt-translate-badge {
-  color: #9e9ea8;
-  font-size: 13px;
-  margin-bottom: 8px;
-}
-.yt-translate-divider {
-  background: rgba(255, 255, 255, 0.14);
-  margin-bottom: 8px;
-}
-.yt-translated-text {
-  color: #b4b4be;
-  font-size: 16px;
-}`,
-
       'glass-overlay': `/* Transparent Glass Overlay (Cocok untuk Thumbnail) */
 #capture-area {
   background: transparent;
 }
 .yt-chat-row {
-  background: rgba(18, 18, 24, 0.78);
+  background: rgba(8, 8, 11, 0.9);
   backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 14px;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
 }
 .yt-author {
   color: #ffd166;
@@ -2090,7 +2510,7 @@
 
       initEmotePicker();
       renderPolling();
-      document.getElementById('css-preset-select').value = 'yt-translate-card';
+      document.getElementById('css-preset-select').value = 'glass-overlay';
       applyCssPreset();
       renderAll();
     }
@@ -2204,14 +2624,28 @@
       }
     }
 
-    function setMode(mode, btn) {
+    const MODE_NAMES = {
+      streamchat: 'Stream Chat',
+      superchat: 'Super Chat',
+      milestone: 'Membership',
+      polling: 'Polling',
+      ytraid: 'YT RAID'
+    };
+
+    function setMode(mode) {
       currentMode = mode;
-      document.querySelectorAll('.mode-tab').forEach(t => t.classList.remove('active'));
-      btn.classList.add('active');
+      const sel = document.getElementById('mode-select-dropdown');
+      if (sel && sel.value !== mode) sel.value = mode;
+      const pill = document.getElementById('active-mode-pill');
+      if (pill) pill.textContent = MODE_NAMES[mode] || mode;
 
       const isPoll = mode === 'polling';
-      document.getElementById('chat-shared-controls').classList.toggle('hidden', isPoll);
+      const isRaid = mode === 'ytraid';
+      const isChatGroup = !isPoll && !isRaid;
+
+      document.getElementById('chat-shared-controls').classList.toggle('hidden', !isChatGroup);
       document.getElementById('polling-controls').classList.toggle('hidden', !isPoll);
+      document.getElementById('ytraid-controls').classList.toggle('hidden', !isRaid);
 
       document.getElementById('money-controls').classList.toggle('hidden', mode !== 'superchat');
       document.getElementById('milestone-controls').classList.toggle('hidden', mode !== 'milestone');
@@ -2221,18 +2655,23 @@
       document.getElementById('capture-area').classList.toggle('hidden', mode !== 'streamchat');
       document.getElementById('sc-card').classList.toggle('hidden', mode !== 'superchat' && mode !== 'milestone');
       document.getElementById('poll-capture-area').classList.toggle('hidden', !isPoll);
+      document.getElementById('raid-capture-area').classList.toggle('hidden', !isRaid);
 
       const badgeLabel = document.getElementById('size-badge');
       if (mode === 'streamchat') badgeLabel.textContent = 'Stream Chat Card (HD 3x Export)';
       else if (mode === 'superchat') badgeLabel.textContent = 'Locked Size: 376px (HD 3x Export)';
       else if (mode === 'milestone') badgeLabel.textContent = 'Membership Milestone: 376px (HD 3x Export)';
-      else badgeLabel.textContent = 'Polling Card Q-Badge (HD 3x Export)';
+      else if (mode === 'polling') badgeLabel.textContent = 'Polling Card Q-Badge (HD 3x Export)';
+      else badgeLabel.textContent = 'YT Raid Banner: 520px (HD 3x Export)';
 
       if (isPoll) {
         renderPolling();
+      } else if (isRaid) {
+        updateRaidPreview();
       } else {
         renderAll();
       }
+      adjustMobilePreviewScale();
     }
 
     function toggleTranslateBox() {
@@ -2441,9 +2880,7 @@
           <div class="yt-translate-wrap">
             <div class="yt-translate-badge">
               <span class="yt-translate-icon">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-                  <path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>
-                </svg>
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"/></svg>
               </span>
               <span>${escapeHtml(c.translateLabel || 'Diterjemahkan')}</span>
             </div>
@@ -3016,9 +3453,359 @@
       return outCanvas;
     }
 
+    /* =========================================================================
+       YT RAID GENERATOR LOGIC (DARI youtube-raid-generator-v4.html)
+       ========================================================================= */
+    const raidPresets = {
+      id: {
+        suffix: 'dan penontonnya baru saja bergabung. Sapalah!',
+        btn: 'Pelajari lebih lanjut',
+        space: true
+      },
+      en: {
+        suffix: 'and their viewers just joined. Say hello!',
+        btn: 'Learn more',
+        space: true
+      },
+      jp: {
+        suffix: 'さんと視聴者が参加しました。挨拶しましょう！',
+        btn: '詳細',
+        space: false
+      }
+    };
+
+    const RAID_DEFAULT_AVATAR = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%23272727'/><circle cx='50' cy='38' r='18' fill='%23777'/><path d='M20 85c0-17 13-30 30-30s30 13 30 30' fill='%23777'/></svg>";
+    let raidAvatarDataUrl = RAID_DEFAULT_AVATAR;
+    let raidDebounceTimer = null;
+    let raidLastFetchedQuery = '';
+
+    function getRaidFormattedMessage() {
+      let name = document.getElementById('raid-channel-name').value.trim();
+      if (name && !name.startsWith('@')) {
+        name = '@' + name;
+      }
+      const suffix = document.getElementById('raid-suffix-input').value;
+      const isJapanese = document.getElementById('raid-lang-select').value === 'jp';
+      const separator = (!name || isJapanese) ? '' : ' ';
+      return `${name}${separator}${suffix}`;
+    }
+
+    function updateRaidPreview() {
+      document.getElementById('raidPreviewText').textContent = getRaidFormattedMessage();
+      document.getElementById('raidPreviewBtnText').textContent = document.getElementById('raid-btn-text').value;
+    }
+
+    function applyRaidLanguagePreset() {
+      const selected = document.getElementById('raid-lang-select').value;
+      const p = raidPresets[selected] || raidPresets.id;
+      document.getElementById('raid-suffix-input').value = p.suffix;
+      document.getElementById('raid-btn-text').value = p.btn;
+      updateRaidPreview();
+    }
+
+    function setRaidStatus(msg, type = 'info') {
+      const el = document.getElementById('raid-status-msg');
+      el.textContent = msg;
+      el.className = `raid-status-msg ${type}`;
+    }
+
+    function parseRaidChannelInput(raw) {
+      let input = (raw || '').trim();
+      if (!input) return null;
+
+      let clean = input.split('?')[0].split('#')[0].replace(/\/(featured|videos|streams|shorts|live|community|playlists|channels|about)\/?$/i, '');
+
+      if (clean.startsWith('@')) {
+        const handle = clean.split('/')[0];
+        if (handle.length < 2) return null;
+        return {
+          url: `https://www.youtube.com/${handle}`,
+          handle: handle
+        };
+      }
+
+      if (!/^https?:\/\//i.test(clean) && clean.includes('youtube.com')) {
+        clean = 'https://' + clean;
+      }
+
+      const atMatch = clean.match(/youtube\.com\/(@[^/?#]+)/i);
+      if (atMatch && atMatch[1]) {
+        const decodedHandle = decodeURIComponent(atMatch[1]);
+        return {
+          url: `https://www.youtube.com/${decodedHandle}`,
+          handle: decodedHandle
+        };
+      }
+
+      const pathMatch = clean.match(/youtube\.com\/(channel\/[^/?#]+|c\/[^/?#]+|user\/[^/?#]+)/i);
+      if (pathMatch && pathMatch[1]) {
+        return {
+          url: `https://www.youtube.com/${pathMatch[1]}`,
+          handle: null
+        };
+      }
+
+      if (!raw.includes('/') && !raw.includes('.') && !raw.includes(' ')) {
+        const handle = '@' + raw.trim();
+        return {
+          url: `https://www.youtube.com/${handle}`,
+          handle: handle
+        };
+      }
+
+      return null;
+    }
+
+    async function fetchRaidChannelMetadata(targetUrl) {
+      const strategies = [
+        async (u) => {
+          const res = await fetch(`https://r.jina.ai/${u}`);
+          if (!res.ok) throw new Error('jina failed');
+          return await res.text();
+        },
+        async (u) => {
+          const res = await fetch(`https://api.allorigins.win/get?url=${encodeURIComponent(u)}`);
+          if (!res.ok) throw new Error('allorigins json failed');
+          const data = await res.json();
+          return data.contents || '';
+        },
+        async (u) => {
+          const res = await fetch(`https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`);
+          if (!res.ok) throw new Error('codetabs failed');
+          return await res.text();
+        },
+        async (u) => {
+          const res = await fetch(`https://corsproxy.io/?url=${encodeURIComponent(u)}`);
+          if (!res.ok) throw new Error('corsproxy failed');
+          return await res.text();
+        }
+      ];
+
+      for (const fetchFn of strategies) {
+        try {
+          const body = await fetchFn(targetUrl);
+          if (!body || body.length < 200) continue;
+
+          let avatarUrl = null;
+          const ogImgMatch = body.match(/<meta\s+(?:property|name)="og:image"\s+content="([^"]+)"/i) ||
+                             body.match(/<meta\s+content="([^"]+)"\s+(?:property|name)="og:image"/i);
+
+          if (ogImgMatch && ogImgMatch[1] && ogImgMatch[1].includes('yt3.')) {
+            avatarUrl = ogImgMatch[1];
+          } else {
+            const yt3Match = body.match(/https:\/\/yt3\.(?:googleusercontent\.com|ggpht\.com)\/[a-zA-Z0-9_-]+=s\d+[^"'\s\)]*/);
+            if (yt3Match) avatarUrl = yt3Match[0];
+          }
+
+          let extractedHandle = null;
+          const canonicalMatch = body.match(/"canonicalBaseUrl"\s*:\s*"\/(@[^"]+)"/) ||
+                                 body.match(/URL Source:\s*https:\/\/www\.youtube\.com\/(@[^\s]+)/i) ||
+                                 body.match(/https:\/\/www\.youtube\.com\/(@[a-zA-Z0-9_.-]+)/);
+
+          if (canonicalMatch && canonicalMatch[1]) {
+            extractedHandle = decodeURIComponent(canonicalMatch[1]);
+          }
+
+          if (avatarUrl) {
+            return { avatarUrl, extractedHandle };
+          }
+        } catch (e) {}
+      }
+      throw new Error('Tidak dapat mengambil data channel. Pastikan @handle atau link YouTube benar.');
+    }
+
+    async function raidImageUrlToDataURL(imgUrl) {
+      const cleanUrl = imgUrl.replace(/\u0026/g, '&');
+      const hdUrl = cleanUrl.replace(/=s\d+(-[a-zA-Z0-9-]+)?$/, '=s800-c-k-c0x00ffffff-no-rj');
+
+      const imgCandidates = [
+        `https://wsrv.nl/?url=${encodeURIComponent(hdUrl)}&w=400&h=400&fit=cover&output=png`,
+        `https://corsproxy.io/?url=${encodeURIComponent(hdUrl)}`,
+        hdUrl
+      ];
+
+      for (const candidate of imgCandidates) {
+        try {
+          const res = await fetch(candidate);
+          if (!res.ok) continue;
+          const blob = await res.blob();
+          if (!blob.type.startsWith('image/')) continue;
+          return await new Promise((resolve, reject) => {
+            const reader = new FileReader();
+            reader.onloadend = () => resolve(reader.result);
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+        } catch (e) {}
+      }
+      throw new Error('Gagal mengunduh gambar profil HD.');
+    }
+
+    async function fetchRaidChannelData(force = false) {
+      const urlInput = document.getElementById('raid-yt-url');
+      const fetchBtn = document.getElementById('raid-fetch-btn');
+      const nameInput = document.getElementById('raid-channel-name');
+
+      const parsed = parseRaidChannelInput(urlInput.value);
+      if (!parsed) {
+        if (force) setRaidStatus('Masukkan link channel YouTube atau @handle terlebih dahulu.', 'err');
+        return;
+      }
+
+      if (!force && parsed.url === raidLastFetchedQuery) return;
+      raidLastFetchedQuery = parsed.url;
+
+      if (parsed.handle) {
+        nameInput.value = parsed.handle;
+        updateRaidPreview();
+      }
+
+      fetchBtn.disabled = true;
+      setRaidStatus('Mengambil foto profil HD & nama channel...', 'info');
+
+      try {
+        const { avatarUrl, extractedHandle } = await fetchRaidChannelMetadata(parsed.url);
+
+        const finalHandle = extractedHandle || parsed.handle;
+        if (finalHandle) {
+          nameInput.value = finalHandle;
+          updateRaidPreview();
+        }
+
+        const base64Avatar = await raidImageUrlToDataURL(avatarUrl);
+        raidAvatarDataUrl = base64Avatar;
+        document.getElementById('raidPreviewAvatar').src = base64Avatar;
+
+        setRaidStatus(`Berhasil memuat profil HD untuk ${finalHandle || 'channel'}!`, 'ok');
+        showToast('Profil YouTube Raid berhasil dimuat!');
+      } catch (err) {
+        raidLastFetchedQuery = '';
+        setRaidStatus(err.message || 'Gagal mengambil data channel. Coba klik Ambil HD.', 'err');
+      } finally {
+        fetchBtn.disabled = false;
+      }
+    }
+
+    function onRaidUrlInput() {
+      clearTimeout(raidDebounceTimer);
+      const urlInput = document.getElementById('raid-yt-url');
+      const nameInput = document.getElementById('raid-channel-name');
+      const parsed = parseRaidChannelInput(urlInput.value);
+      if (parsed && parsed.handle) {
+        nameInput.value = parsed.handle;
+        updateRaidPreview();
+      } else if (!urlInput.value.trim()) {
+        nameInput.value = '';
+        updateRaidPreview();
+      }
+      raidDebounceTimer = setTimeout(() => {
+        if (parseRaidChannelInput(urlInput.value)) {
+          fetchRaidChannelData(false);
+        }
+      }, 850);
+    }
+
+    async function renderRaidToCanvas(scale) {
+      const cardW = 520;
+      const padX = 16;
+      const padTop = 16;
+      const padBottom = 14;
+      const avSize = 36;
+      const avGap = 12;
+      const kebabW = 24;
+      const rightGap = 12;
+
+      const textMaxW = cardW - padX * 2 - avSize - avGap - kebabW - rightGap;
+      const fullText = getRaidFormattedMessage();
+      const btnText = document.getElementById('raid-btn-text').value || '';
+
+      const mCtx = document.createElement('canvas').getContext('2d');
+      mCtx.font = '400 15px Roboto, Arial, sans-serif';
+      const lines = fullText ? wrapTextLines(mCtx, fullText, textMaxW) : [''];
+      const lineHeight = 20.7;
+      const textBlockH = Math.max(avSize + 2, lines.length * lineHeight);
+
+      const bottomGap = 12;
+      const btnH = 34;
+      const cardH = padTop + textBlockH + bottomGap + btnH + padBottom;
+
+      const outCanvas = document.createElement('canvas');
+      outCanvas.width = cardW * scale;
+      outCanvas.height = cardH * scale;
+      const ctx = outCanvas.getContext('2d');
+      ctx.scale(scale, scale);
+      ctx.imageSmoothingEnabled = true;
+      ctx.imageSmoothingQuality = 'high';
+
+      // Card background (#0f0f0f with 14px radius)
+      drawRoundRect(ctx, 0, 0, cardW, cardH, 14);
+      ctx.fillStyle = '#0f0f0f';
+      ctx.fill();
+
+      // Avatar circle (36x36)
+      const avX = padX;
+      const avY = padTop + 2;
+      const avImg = await loadImgPromise(raidAvatarDataUrl);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(avX + avSize / 2, avY + avSize / 2, avSize / 2, 0, Math.PI * 2);
+      ctx.closePath();
+      ctx.clip();
+      ctx.fillStyle = '#272727';
+      ctx.fillRect(avX, avY, avSize, avSize);
+      if (avImg) {
+        ctx.drawImage(avImg, avX, avY, avSize, avSize);
+      }
+      ctx.restore();
+
+      // Raid message text
+      const textX = avX + avSize + avGap;
+      ctx.fillStyle = '#f1f1f1';
+      ctx.font = '400 15px Roboto, Arial, sans-serif';
+      ctx.textBaseline = 'top';
+      lines.forEach((line, idx) => {
+        ctx.fillText(line, textX, padTop + idx * lineHeight);
+      });
+
+      // Kebab menu icon (3 vertical dots on top right)
+      const kebabCenterX = cardW - padX - 8;
+      const kebabTopY = padTop + 4;
+      ctx.fillStyle = '#f1f1f1';
+      [0, 5, 10].forEach(dy => {
+        ctx.beginPath();
+        ctx.arc(kebabCenterX, kebabTopY + dy, 1.4, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Bottom Pill Button ("Pelajari lebih lanjut")
+      ctx.font = '500 13.5px Roboto, Arial, sans-serif';
+      const btnTextW = ctx.measureText(btnText).width;
+      const btnW = Math.max(64, btnTextW + 32);
+      const btnX = cardW - padX - btnW;
+      const btnY = padTop + textBlockH + bottomGap;
+
+      drawRoundRect(ctx, btnX, btnY, btnW, btnH, 17);
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.2)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+
+      ctx.fillStyle = '#f1f1f1';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(btnText, btnX + btnW / 2, btnY + btnH / 2 + 0.5);
+      ctx.textAlign = 'left';
+
+      return outCanvas;
+    }
+
     function renderToExportCanvas() {
       return new Promise(async (resolve) => {
         const scale = 3;
+
+        if (currentMode === 'ytraid') {
+          resolve(await renderRaidToCanvas(scale));
+          return;
+        }
 
         if (currentMode === 'polling') {
           resolve(renderPollingToCanvas(scale));
@@ -3112,7 +3899,9 @@
             const isMod = it.c.badge === 'mod';
             const isOwner = it.c.badge === 'owner';
 
-            ctx.textBaseline = 'top';
+            // Garis tengah baris username (tinggi baris 20px) -> username & badge sejajar
+            const nameMidY = curY + 10;
+            ctx.textBaseline = 'middle';
             if (isOwner) {
               ctx.font = '700 13px Roboto, Arial, sans-serif';
               const owW = Math.min(ctx.measureText(it.c.name).width + 14, maxW);
@@ -3120,16 +3909,18 @@
               ctx.fillStyle = '#ffd600';
               ctx.fill();
               ctx.fillStyle = '#0f0f0f';
-              ctx.fillText(it.c.name, tx + 7, curY + 3, owW - 14);
+              ctx.fillText(it.c.name, tx + 7, nameMidY, owW - 14);
             } else {
               ctx.fillStyle = isMember ? '#2ba640' : (isMod ? '#3ea6ff' : theme.authorColor);
               ctx.font = '600 16px Roboto, Arial, sans-serif';
-              ctx.fillText(it.c.name, tx, curY, maxW - 22);
+              ctx.fillText(it.c.name, tx, nameMidY, maxW - 22);
               const nw = Math.min(ctx.measureText(it.c.name).width, maxW - 22);
               if (it.c.badge && it.c.badge !== 'none') {
-                drawBadgeOnCanvas(ctx, it.c.badge, tx + nw + 6, curY + 1, theme.authorColor);
+                // badge 15px, pusatnya disejajarkan dengan pusat teks username
+                drawBadgeOnCanvas(ctx, it.c.badge, tx + nw + 6, nameMidY - 7.5, theme.authorColor);
               }
             }
+            ctx.textBaseline = 'top';
 
             curY += 22;
             ctx.fillStyle = theme.msgColor;
@@ -3142,12 +3933,16 @@
             if (it.hasTr) {
               curY += 8;
               drawRoundRect(ctx, tx, curY, 18, 18, 4);
-              ctx.fillStyle = 'rgba(150, 150, 160, 0.22)';
+              ctx.fillStyle = 'rgba(150, 150, 160, 0.16)';
               ctx.fill();
 
+              ctx.save();
+              ctx.translate(tx + 1.5, curY + 1.5);
+              ctx.scale(15 / 24, 15 / 24);
+              ctx.globalAlpha = 0.85;
               ctx.fillStyle = theme.msgColor;
-              ctx.font = '700 10px Roboto, Arial, sans-serif';
-              ctx.fillText('文A', tx + 2.5, curY + 3);
+              ctx.fill(new Path2D("M12.87 15.07l-2.54-2.51.03-.03c1.74-1.94 2.98-4.17 3.71-6.53H17V4h-7V2H8v2H1v1.99h11.17C11.5 7.92 10.44 9.75 9 11.35 8.07 10.32 7.3 9.19 6.69 8h-2c.73 1.63 1.73 3.17 2.98 4.56l-5.09 5.02L4 19l5-5 3.11 3.11.76-2.04zM18.5 10h-2L12 22h2l1.12-3h4.75L21 22h2l-4.5-12zm-2.62 7l1.62-4.33L19.12 17h-3.24z"));
+              ctx.restore();
 
               ctx.fillStyle = '#9e9ea8';
               ctx.font = '500 13px Roboto, Arial, sans-serif';
@@ -3294,7 +4089,9 @@
         const link = document.createElement('a');
         const rawName = currentMode === 'polling'
           ? (document.getElementById('poll-input-title').value || 'q_badge')
-          : (document.getElementById('input-name').value || 'chat');
+          : currentMode === 'ytraid'
+            ? (document.getElementById('raid-channel-name').value || 'youtube')
+            : (document.getElementById('input-name').value || 'chat');
         const safeName = rawName.replace(/[^a-z0-9]/gi, '_').toLowerCase();
         link.download = `${currentMode}_${safeName}.png`;
         link.href = canvas.toDataURL('image/png');
@@ -3317,7 +4114,63 @@
       });
     }
 
+    
+    function adjustMobilePreviewScale() {
+      const stage = document.getElementById('canvas-stage');
+      const raidArea = document.getElementById('raid-capture-area');
+      const capArea = document.getElementById('capture-area');
+      const scCard = document.getElementById('sc-card');
+      const pollArea = document.getElementById('poll-capture-area');
+      if (!stage) return;
+
+      const avail = Math.max(260, stage.clientWidth - 16);
+
+      // Reset transforms first
+      [raidArea, capArea, scCard, pollArea].forEach(el => {
+        if (el) {
+          el.style.transform = '';
+          el.style.marginBottom = '';
+        }
+      });
+
+      if (window.innerWidth <= 768) {
+        if (currentMode === 'ytraid' && raidArea && !raidArea.classList.contains('hidden')) {
+          const targetW = 532;
+          if (avail < targetW) {
+            const scale = avail / targetW;
+            raidArea.style.transform = `scale(${scale})`;
+            raidArea.style.transformOrigin = 'top center';
+            raidArea.style.marginBottom = `-${Math.round((1 - scale) * 110)}px`;
+          }
+        } else if (currentMode === 'streamchat' && capArea && !capArea.classList.contains('hidden')) {
+          const targetW = 396;
+          if (avail < targetW) {
+            const scale = avail / targetW;
+            capArea.style.transform = `scale(${scale})`;
+            capArea.style.transformOrigin = 'top center';
+          }
+        } else if ((currentMode === 'superchat' || currentMode === 'milestone') && scCard && !scCard.classList.contains('hidden')) {
+          const targetW = 376;
+          if (avail < targetW) {
+            const scale = avail / targetW;
+            scCard.style.transform = `scale(${scale})`;
+            scCard.style.transformOrigin = 'top center';
+          }
+        } else if (currentMode === 'polling' && pollArea && !pollArea.classList.contains('hidden')) {
+          const targetW = 396;
+          if (avail < targetW) {
+            const scale = avail / targetW;
+            pollArea.style.transform = `scale(${scale})`;
+            pollArea.style.transformOrigin = 'top center';
+          }
+        }
+      }
+    }
+
+    window.addEventListener('resize', adjustMobilePreviewScale);
+
     initApp();
+    adjustMobilePreviewScale();
   </script>
 </body>
 </html>
