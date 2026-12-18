@@ -4,6 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>YouTube Stream Chat, Super Chat, Membership, Polling & YT Raid Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700;800&display=swap" rel="stylesheet" />
 
 
 <style id="base-style">
@@ -1114,6 +1117,82 @@
       margin-left: -6px;
       border-radius: 9px;
     }
+
+    /* ===== FAKE LIVE CHAT (panel kontrol) ===== */
+    .fc-opts-box {
+      background: #141414;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .fc-color {
+      width: 100%;
+      height: 38px;
+      padding: 2px;
+      border-radius: 8px;
+      border: 1px solid #333;
+      background: #222;
+      cursor: pointer;
+    }
+
+    .fc-swatch-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .fc-swatches {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      flex: 1;
+    }
+
+    .fc-swatch {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      padding: 0;
+      cursor: pointer;
+      box-shadow: inset 0 0 0 2px #141414;
+    }
+
+    .fc-swatch.auto {
+      width: auto;
+      padding: 0 12px;
+      border-radius: 16px;
+      background: #2b2b2b;
+      color: #dddddd;
+      font-size: 0.75rem;
+      box-shadow: none;
+    }
+
+    .fc-swatch.active { border-color: #ffffff; }
+
+    #fc-name-color-custom {
+      width: 38px;
+      height: 32px;
+      padding: 0;
+      border: 1px solid #333;
+      border-radius: 8px;
+      background: #222;
+      cursor: pointer;
+    }
+
+    .fc-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .queue-item.selected { border-color: var(--accent); }
+    .mini-btn:disabled { opacity: 0.35; cursor: default; }
   </style>
   <style id="custom-user-css"></style>
 </head>
@@ -1138,6 +1217,7 @@
           <option value="milestone">⭐ Membership Milestone</option>
           <option value="polling">📊 Polling Card</option>
           <option value="ytraid">🚀 YT RAID Banner</option>
+          <option value="fakechat">🎬 Fake Live Chat</option>
         </select>
       </div>
 
@@ -1320,6 +1400,65 @@
         </div>
       </div>
 
+      <!-- FAKE LIVE CHAT CONTROLS -->
+      <div id="fakechat-extra" class="hidden" style="display:flex; flex-direction:column; gap:12px;">
+        <div class="form-group">
+          <label>Warna Nama (baris yang sedang diedit)</label>
+          <div class="fc-swatch-row">
+            <div class="fc-swatches" id="fc-name-swatches"></div>
+            <input type="color" id="fc-name-color-custom" value="#4fc3f7" title="Warna kustom" oninput="fcCustomNameColor(this.value)" />
+          </div>
+        </div>
+
+        <button type="button" class="btn-add-chat" onclick="fcAddRow()">+ Tambah Pesan Baru</button>
+        <div class="chat-queue-box" id="fc-queue-box"></div>
+
+        <div class="fc-opts-box">
+          <div class="form-row">
+            <div class="form-group" style="flex: 1.6;">
+              <label for="fc-opt-label">Teks Label</label>
+              <input type="text" id="fc-opt-label" value="LIVE CHAT" maxlength="24" oninput="onLiveInput()" />
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="fc-opt-width">Lebar Kartu</label>
+              <select id="fc-opt-width" onchange="onLiveInput()">
+                <option value="360">Kompak (360)</option>
+                <option value="480" selected>Sedang (480)</option>
+                <option value="640">Lebar (640)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="fc-opt-label-color">Warna Label</label>
+              <input type="color" class="fc-color" id="fc-opt-label-color" value="#ef3e3e" oninput="onLiveInput()" />
+            </div>
+            <div class="form-group">
+              <label for="fc-opt-card-color">Warna Kartu</label>
+              <input type="color" class="fc-color" id="fc-opt-card-color" value="#1e1a36" oninput="onLiveInput()" />
+            </div>
+            <div class="form-group">
+              <label for="fc-opt-outer-color">Warna Latar</label>
+              <input type="color" class="fc-color" id="fc-opt-outer-color" value="#7b56c1" oninput="onLiveInput()" />
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="fc-opt-show-label" checked onchange="onLiveInput()" />
+            <span>Tampilkan label di pojok kiri atas</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="fc-opt-show-avatar" onchange="onLiveInput()" />
+            <span>Tampilkan foto profil di tiap pesan</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="fc-opt-outer-transparent" onchange="onLiveInput()" />
+            <span>Latar luar transparan (kartu saja)</span>
+          </label>
+        </div>
+      </div>
+
       <!-- POLLING CONTROLS -->
       <div id="polling-controls" class="poll-editor-box hidden">
         <div class="form-group">
@@ -1426,6 +1565,7 @@
   <script src="generators/membership.js"></script>
   <script src="generators/polling.js"></script>
   <script src="generators/ytraid.js"></script>
+  <script src="generators/fakechat.js"></script>
 
   <script>
     initApp();
