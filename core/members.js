@@ -181,6 +181,11 @@ async function preloadExportAssets(mode) {
       texts.push(c.msg, c.translatedMsg);
       addBadge(c.member, c.memberBadge);
     });
+  } else if (mode === 'fakechat') {
+    fcChats.forEach(c => {
+      texts.push(c.msg);
+      addBadge(c.member, c.memberBadge);
+    });
   } else if (mode === 'superchat' || mode === 'milestone') {
     addBadge(currentMember.id, currentMember.badge);
   }

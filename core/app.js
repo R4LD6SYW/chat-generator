@@ -42,6 +42,7 @@ function setMode(mode) {
   const gen = GENERATORS[mode];
   if (!gen) return;
   currentMode = mode;
+  if (gen.onEnter) gen.onEnter();   // hook opsional saat mode dibuka
 
   const sel = document.getElementById('mode-select-dropdown');
   if (sel && sel.value !== mode) sel.value = mode;
