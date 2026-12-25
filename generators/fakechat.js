@@ -424,15 +424,6 @@ function fcWrapLines(ctx, text, firstMax, maxW, emoteSize) {
   return lines;
 }
 
-/* Ikon role (mod / verified) dari SVG yang sama dengan preview, supaya bentuknya identik */
-async function fcRoleIconImage(type, color) {
-  const svg = getBadgeSVG(type)
-    .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
-    .replace(/currentColor/g, color);
-  if (!svg) return null;
-  return loadImgPromise('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
-}
-
 function fcDrawLine(ctx, tokens, x, baseline, emoteSize) {
   let cx = x;
   for (const tok of tokens) {
@@ -469,7 +460,7 @@ async function exportFakeChat(scale) {
     const avImg = o.showAvatar ? await loadImgPromise(c.avatar) : null;
     const hasMsg = fcHasMsg(c);
     const color = fcNameColorFor(c);
-    const roleImg = roleType ? await fcRoleIconImage(roleType, color) : null;
+    const roleImg = roleType ? await roleIconImage(roleType, color) : null;
 
     mCtx.font = nameFont;
     const nameW = Math.min(mCtx.measureText(c.name).width, textMaxW);

@@ -328,16 +328,18 @@ let streamChats = [];
         translateLabel: document.getElementById('input-translate-label').value || 'Diterjemahkan',
         translatedMsg: document.getElementById('input-translated-msg').value,
         member: currentMember.id,
-        memberBadge: currentMember.badge
+        memberBadge: currentMember.badge,
+        badge2: document.getElementById('input-badge2').value
       };
     }
 
-    /* Kelas CSS nama sesuai role (tier = warna saja) */
-    function authorClassFor(badge) {
+    /* Kelas CSS nama sesuai role (tier = warna saja). Moderator di role tambahan
+       ikut mewarnai nama kecuali role utama sudah tier / owner. */
+    function authorClassFor(badge, badge2) {
       let cls = 'yt-author';
       if (TIER_BADGES.includes(badge)) cls += ' tier-' + badge;
-      else if (badge === 'mod') cls += ' is-mod';
       else if (badge === 'owner') cls += ' is-owner';
+      else if (badge === 'mod' || badge2 === 'mod') cls += ' is-mod';
       return cls;
     }
 
@@ -386,6 +388,7 @@ let streamChats = [];
       editingChatId = id;
       document.getElementById('input-name').value = item.name;
       document.getElementById('input-badge').value = item.badge;
+      document.getElementById('input-badge2').value = item.badge2 || 'none';
       document.getElementById('input-message').value = item.msg;
       document.getElementById('input-has-translate').checked = !!item.hasTranslate;
       document.getElementById('input-translate-label').value = item.translateLabel || 'Diterjemahkan';
@@ -434,11 +437,11 @@ let streamChats = [];
       feedEl.innerHTML = '';
 
       streamChats.forEach(c => {
-        const authorClass = authorClassFor(c.badge);
+        const authorClass = authorClassFor(c.badge, c.badge2);
 
-        // Ikon role hanya untuk mod / verified; tier new..2y cuma warna nama
-        const roleType = roleIconType(c.badge, false);
-        const roleHtml = roleType ? `<span class="yt-sc-badge">${getBadgeSVG(roleType)}</span>` : '';
+        // Ikon role hanya untuk mod / verified (bisa dua sekaligus); tier new..2y cuma warna nama
+        const roleHtml = roleIconTypes(c.badge, c.badge2)
+          .map(t => `<span class="yt-sc-badge">${getBadgeSVG(t)}</span>`).join('');
         const mUrl = (c.member && c.member !== 'none' && c.memberBadge >= 0)
           ? memberBadgeUrl(c.member, c.memberBadge, 64) : '';
         const memberHtml = mUrl ? `<span class="yt-mbadge">${memberImgHtml(mUrl, 'yt-member-badge', '')}</span>` : '';
@@ -519,6 +522,10 @@ async function exportStreamChat(scale) {
             const mUrl = (c.member && c.member !== 'none' && c.memberBadge >= 0)
               ? memberBadgeUrl(c.member, c.memberBadge, 64) : '';
             const mImg = mUrl ? await loadMemberImage(mUrl) : null;
+            const roleImgs = {};
+            for (const t of roleIconTypes(c.badge, c.badge2)) {
+              roleImgs[t] = await roleIconImage(t, theme.authorColor);
+            }
             const textMaxW = cardW - padX * 2 - avSize - avGap;
 
             mCtx.font = '400 17px Roboto, Arial, sans-serif';
@@ -534,7 +541,7 @@ async function exportStreamChat(scale) {
             const innerH = Math.max(avSize, authorH + msgH + trH);
             const boxH = padY * 2 + innerH;
 
-            layouts.push({ c, avImg, mImg, msgLines, hasTr, trLines, boxH, y: totalH });
+            layouts.push({ c, avImg, mImg, roleImgs, msgLines, hasTr, trLines, boxH, y: totalH });
             totalH += boxH + (i < streamChats.length - 1 ? gap : 0);
           }
 
@@ -587,9 +594,9 @@ async function exportStreamChat(scale) {
             let curY = it.y + padY;
 
             const isOwner = it.c.badge === 'owner';
-            const roleType = roleIconType(it.c.badge, false);
-            // ruang untuk ikon di kanan nama (role 21px, badge member 22px)
-            const reserve = (roleType ? 21 : 0) + (it.mImg ? 22 : 0);
+            const roleTypes = roleIconTypes(it.c.badge, it.c.badge2);
+            // ruang untuk ikon di kanan nama (tiap role 21px, badge member 22px)
+            const reserve = roleTypes.length * 21 + (it.mImg ? 22 : 0);
             let afterNameX = tx;
 
             // Garis tengah baris username (tinggi baris 20px) -> username & badge sejajar
@@ -605,17 +612,19 @@ async function exportStreamChat(scale) {
               ctx.fillText(it.c.name, tx + 7, nameMidY, owW - 14);
               afterNameX = tx + owW + 6;
             } else {
-              ctx.fillStyle = probeAuthorColor(authorClassFor(it.c.badge));
+              ctx.fillStyle = probeAuthorColor(authorClassFor(it.c.badge, it.c.badge2));
               ctx.font = '600 16px Roboto, Arial, sans-serif';
               ctx.fillText(it.c.name, tx, nameMidY, maxW - reserve);
               const nw = Math.min(ctx.measureText(it.c.name).width, maxW - reserve);
               afterNameX = tx + nw + 6;
             }
             // Ikon role (mod / verified), lalu badge membership; dipusatkan ke garis tengah nama
-            if (roleType) {
-              drawBadgeOnCanvas(ctx, roleType, afterNameX, nameMidY - 7.5, theme.authorColor);
+            roleTypes.forEach(t => {
+              const img = it.roleImgs[t];
+              if (img) ctx.drawImage(img, afterNameX, nameMidY - 7.5, 15, 15);
+              else drawBadgeOnCanvas(ctx, t, afterNameX, nameMidY - 7.5, theme.authorColor);
               afterNameX += 21;
-            }
+            });
             if (it.mImg) {
               ctx.drawImage(it.mImg, afterNameX, nameMidY - 8, 16, 16);
             }
@@ -668,7 +677,7 @@ registerGenerator({
   id: 'streamchat',
   label: 'Stream Chat',
   sizeBadge: 'Stream Chat Card (HD 3x Export)',
-  controls: ['chat-shared-controls', 'translate-controls', 'streamchat-extra'],
+  controls: ['chat-shared-controls', 'translate-controls', 'streamchat-extra', 'extra-role-wrap'],
   previewId: 'capture-area',
   previewWidth: 396,
   css: STREAMCHAT_CSS,
@@ -677,7 +686,7 @@ registerGenerator({
     streamChats = [{
       id: 1, name: '@', badge: 'none', avatar: currentAvatarDataUrl, msg: '',
       hasTranslate: false, translateLabel: 'Diterjemahkan', translatedMsg: '',
-      member: 'none', memberBadge: -1
+      member: 'none', memberBadge: -1, badge2: 'none'
     }];
     document.getElementById('css-preset-select').value = 'glass-overlay';
     applyCssPreset();
