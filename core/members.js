@@ -25,6 +25,25 @@ function roleIconType(badge, ownerAsVerified) {
   return '';
 }
 
+/* Daftar ikon role yang ditampilkan (role utama + role tambahan), tanpa duplikat.
+   Urutan tetap: verified dulu, lalu moderator. */
+function roleIconTypes(badge, badge2) {
+  const set = new Set();
+  [badge, badge2].forEach(b => { if (b === 'mod' || b === 'verified') set.add(b); });
+  return ['verified', 'mod'].filter(t => set.has(t));
+}
+
+/* Gambar ikon role (mod / verified) dari SVG yang sama dengan preview,
+   supaya bentuknya di PNG identik. Mengembalikan null jika gagal. */
+async function roleIconImage(type, color) {
+  const raw = getBadgeSVG(type);
+  if (!raw) return null;
+  const svg = raw
+    .replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" ')
+    .replace(/currentColor/g, color);
+  return loadImgPromise('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg));
+}
+
 /* ---------- Kontras warna (untuk kartu Super Chat / Membership) ---------- */
 function parseCssColor(c) {
   c = (c || '').trim();
